@@ -28,18 +28,6 @@ export const HOTELIA_SLIDES: SlideData[] = [
     ctaHourText: 'À l’Heure / Day-Use'
   },
   {
-    id: 2,
-    badge: 'Séjours d’Affaires & Clientèle Corporative',
-    title: 'Accueil Exécutif & Conciergerie VIP',
-    subtitle: 'L’excellence au service des décideurs, cadres & délégations',
-    description: 'Un environnement lumineux et feutré conçu pour allier rendez-vous professionnels de haut niveau, quiétude et confort absolu. WiFi fibre optique dédié, insonorisation 50 dB et accueil personnalisé.',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=85',
-    startingPriceNight: 20000,
-    startingPriceHour: 2500,
-    ctaNightText: 'Réserver un Séjour Affaires',
-    ctaHourText: 'Espace Journée (Day-Use)'
-  },
-  {
     id: 3,
     badge: 'Chambres & Suites Signature',
     title: 'Suites Exécutives & Panoramiques',
@@ -131,115 +119,155 @@ export const HoteliaHeroSlider: React.FC<HoteliaHeroSliderProps> = ({ onOpenBook
   const slide = slides[currentSlide] || slides[0];
 
   return (
-    <div
-      className="relative w-full h-[640px] sm:h-[700px] lg:h-[740px] overflow-hidden bg-stone-950 font-sans select-none"
+    <section
+      aria-label="Présentation Hôtel Le Refuge de Bongouanou"
+      className="relative w-full bg-[#141311] font-sans select-none overflow-hidden border-b border-stone-800/80"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Background Images with Fade Transition */}
-      {slides.map((s, index) => (
-        <div
-          key={s.id}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-            index === currentSlide ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none'
-          } transform transition-transform duration-7000`}
-        >
-          <img
-            src={s.image || HOTELIA_SLIDES[0].image}
-            alt={s.title}
-            referrerPolicy="no-referrer"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = HOTELIA_SLIDES[0].image;
-            }}
-            className="w-full h-full object-cover object-[75%_25%] sm:object-[80%_center] brightness-[0.75] sm:brightness-[0.88] lg:brightness-[0.92] transition-transform duration-7000"
-          />
-          {/* Subtle gradient overlays for optimal text contrast preserving bright natural portrait lighting */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#141311] via-[#141311]/80 via-40% to-transparent"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141311] via-[#141311]/30 via-20% to-transparent"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#141311]/50 via-transparent to-transparent"></div>
-        </div>
-      ))}
+      {/* Split 2-colonnes : Texte éditorial net à gauche + Photo pure, éclatante et sans voile à droite */}
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[540px] lg:min-h-[600px]">
+        {/* Colonne Gauche : Contenu éditorial (contraste élevé sans recouvrir la photo) */}
+        <div className="lg:col-span-5 order-2 lg:order-1 px-6 sm:px-10 lg:pl-12 lg:pr-10 py-10 lg:py-12 flex flex-col justify-between bg-[#141311]">
+          {/* En-tête marque sobre */}
+          <div className="flex items-center justify-between gap-4 pb-6 border-b border-stone-800/80">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-[#C5A880]/15 border border-[#C5A880]/35 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-[#C5A880]" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-mono tracking-wider text-[#C5A880] block truncate">
+                  Hôtel Le Refuge · Bongouanou
+                </span>
+                <span className="font-serif font-bold text-sm tracking-wide text-white block truncate">
+                  Résidence de Prestige
+                </span>
+              </div>
+            </div>
 
-      {/* Floating Brand Elements in Hero */}
-      <div className="absolute top-6 left-6 sm:left-12 flex items-center space-x-3 z-20">
-        <div className="w-9 h-9 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 flex items-center justify-center backdrop-blur-md">
-          <Sparkles className="w-4 h-4 text-[#C5A880]" />
-        </div>
-        <div className="text-white">
-          <span className="text-[10px] uppercase font-mono tracking-widest text-[#C5A880] block">
-            HÔTEL LE REFUGE • BONGOUANOU
-          </span>
-          <span className="font-serif font-bold text-sm tracking-wide text-white">
-            RÉSIDENCE DE PRESTIGE
-          </span>
-        </div>
-      </div>
-
-      {/* Stars Badge Top Right */}
-      <div className="absolute top-6 right-6 sm:right-12 z-20 hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/40 border border-stone-700/60 backdrop-blur-md text-xs text-amber-300">
-        {[1, 2, 3, 4, 5].map((st) => (
-          <Star key={st} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-        ))}
-        <span className="text-stone-300 text-[11px] font-mono ml-1 font-semibold">Standard 4 Étoiles Supérieur</span>
-      </div>
-
-      {/* Main Slide Content Center/Left */}
-      <div className="relative h-full max-w-7xl mx-auto px-6 sm:px-12 flex flex-col justify-center z-10 pt-16 pb-28">
-        <div className="max-w-2xl space-y-4">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 backdrop-blur-md text-xs font-semibold uppercase tracking-widest text-[#E8D4B8]">
-            <span className="w-2 h-2 rounded-full bg-[#C5A880] animate-pulse"></span>
-            <span>{slide.badge}</span>
+            <div className="hidden sm:flex items-center gap-1 shrink-0 text-amber-400" title="Standard 4 Étoiles Supérieur">
+              {[1, 2, 3, 4, 5].map((st) => (
+                <Star key={st} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+              ))}
+            </div>
           </div>
 
-          {/* Title */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-white tracking-tight leading-[1.1] text-balance">
-            {slide.title}
-          </h1>
+          {/* Contenu principal du slide */}
+          <div className="py-8 lg:py-6 space-y-4">
+            <p className="text-xs font-medium tracking-wider text-[#E8D4B8]">
+              {slide.badge}
+            </p>
 
-          {/* Subtitle */}
-          <p className="text-lg sm:text-xl font-sans font-light text-[#E8D4B8] tracking-wide">
-            {slide.subtitle}
-          </p>
+            <h1 className="text-3xl sm:text-4xl xl:text-5xl font-serif font-bold text-white tracking-tight leading-[1.12] text-balance">
+              {slide.title}
+            </h1>
 
-          {/* Description */}
-          <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-xl font-sans font-normal">
-            {slide.description}
-          </p>
+            <p className="text-base sm:text-lg font-sans font-light text-[#E8D4B8] leading-snug">
+              {slide.subtitle}
+            </p>
 
-          {/* Dual Booking CTAs */}
-          <div className="pt-4 flex flex-wrap items-center gap-3 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => onOpenBooking('nuitee')}
-              className="px-6 py-3.5 rounded-xl bg-[#C5A880] hover:bg-[#b59870] text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider transition-all duration-200 shadow-lg hover:shadow-[#C5A880]/30 hover:scale-[1.02] flex items-center gap-2"
-            >
-              <Moon className="w-4 h-4" />
-              <span>{slide.ctaNightText || 'Réserver une Nuitée'} (Dès {formatPrice(slide.startingPriceNight)})</span>
-            </button>
+            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-xl font-sans font-normal">
+              {slide.description}
+            </p>
 
-            <button
-              type="button"
-              onClick={() => onOpenBooking('heures')}
-              className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-md font-semibold text-xs sm:text-sm uppercase tracking-wider transition-all duration-200 hover:scale-[1.02] flex items-center gap-2"
-            >
-              <Clock className="w-4 h-4 text-[#C5A880]" />
-              <span>{slide.ctaHourText || 'À l’Heure / Day-Use'} ({formatPrice(slide.startingPriceHour)} / h)</span>
-            </button>
+            {/* Boutons d'action doubles */}
+            <div className="pt-3 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenBooking('nuitee')}
+                className="px-5 py-3 rounded-xl bg-[#C5A880] hover:bg-[#d1b68f] text-slate-950 font-bold text-xs sm:text-sm transition-colors duration-200 shadow-lg flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              >
+                <Moon className="w-4 h-4 shrink-0" />
+                <span>{slide.ctaNightText || 'Réserver une Nuitée'} · Dès {formatPrice(slide.startingPriceNight)}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenBooking('heures')}
+                className="px-5 py-3 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-white border border-stone-600/80 font-semibold text-xs sm:text-sm transition-colors duration-200 flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              >
+                <Clock className="w-4 h-4 text-[#C5A880] shrink-0" />
+                <span>{slide.ctaHourText || 'À l’Heure / Day-Use'} · {formatPrice(slide.startingPriceHour)}/h</span>
+              </button>
+            </div>
           </div>
+
+          {/* Contrôles de navigation (hors de l'image pour laisser la photo 100% libre) */}
+          <div className="pt-5 border-t border-stone-800/80 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              {slides.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setCurrentSlide(i)}
+                  aria-label={`Aller au slide ${i + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    i === currentSlide ? 'w-8 bg-[#C5A880]' : 'w-2 bg-stone-600 hover:bg-stone-400'
+                  }`}
+                />
+              ))}
+              <span className="ml-2 text-xs font-mono tabular-nums text-stone-400">
+                {String(currentSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Slide Précédent"
+                className="w-10 h-10 rounded-full bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Slide Suivant"
+                className="w-10 h-10 rounded-full bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Colonne Droite : Photo 100% pure, éclatante, nette et SANS aucun cover / voile sombre */}
+        <div className="lg:col-span-7 order-1 lg:order-2 relative w-full h-[320px] sm:h-[420px] lg:h-full overflow-hidden bg-stone-200">
+          {slides.map((s, index) => (
+            <div
+              key={s.id}
+              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                index === currentSlide ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              <img
+                src={s.image || HOTELIA_SLIDES[0].image}
+                alt={s.title}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = HOTELIA_SLIDES[0].image;
+                }}
+                className={`w-full h-full object-cover object-[50%_20%] brightness-[1.05] contrast-[1.05] saturate-[1.12] transition-transform duration-7000 ease-out ${
+                  index === currentSlide ? 'scale-100' : 'scale-105'
+                }`}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Floating Bottom Quick Booking Bar */}
-      <div className="absolute bottom-6 left-6 right-6 sm:left-12 sm:right-12 z-20 max-w-7xl mx-auto">
-        <div className="bg-[#1C1B18]/90 backdrop-blur-xl border border-stone-800 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+      {/* Barre rapide de disponibilité placée sous le split (ne recouvre jamais la photo) */}
+      <div className="bg-[#1C1B18] border-t border-stone-800">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#C5A880]/20 border border-[#C5A880]/40 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#C5A880]/15 border border-[#C5A880]/30 flex items-center justify-center shrink-0">
               <Calendar className="w-5 h-5 text-[#C5A880]" />
             </div>
             <div>
-              <span className="text-[11px] uppercase font-mono tracking-wider text-[#C5A880] font-semibold block">
-                Disponibilités en Temps Réel
+              <span className="text-[11px] font-mono tracking-wider text-[#C5A880] font-semibold block">
+                Disponibilités en temps réel
               </span>
               <p className="text-xs text-stone-300">
                 Chambres climatisées, WiFi fibre, insonorisation 50 dB &amp; conciergerie 24h/24
@@ -251,7 +279,7 @@ export const HoteliaHeroSlider: React.FC<HoteliaHeroSliderProps> = ({ onOpenBook
             <button
               type="button"
               onClick={() => onOpenBooking('nuitee')}
-              className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+              className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Moon className="w-3.5 h-3.5 text-[#C5A880]" />
               <span>Nuitée</span>
@@ -259,15 +287,15 @@ export const HoteliaHeroSlider: React.FC<HoteliaHeroSliderProps> = ({ onOpenBook
             <button
               type="button"
               onClick={() => onOpenBooking('heures')}
-              className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+              className="flex-1 md:flex-initial px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Clock className="w-3.5 h-3.5 text-amber-400" />
-              <span>Courte Durée (1h - 4h)</span>
+              <span>Courte durée (1h – 4h)</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenBooking('nuitee')}
-              className="px-5 py-2.5 rounded-xl bg-[#C5A880] text-slate-950 font-bold text-xs uppercase tracking-wider hover:bg-[#b59870] transition-all flex items-center justify-center gap-1"
+              className="px-5 py-2.5 rounded-xl bg-[#C5A880] text-slate-950 font-bold text-xs hover:bg-[#d1b68f] transition-colors flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap"
             >
               <span>Vérifier</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -275,40 +303,6 @@ export const HoteliaHeroSlider: React.FC<HoteliaHeroSliderProps> = ({ onOpenBook
           </div>
         </div>
       </div>
-
-      {/* Navigation Arrows */}
-      <button
-        type="button"
-        onClick={prevSlide}
-        aria-label="Slide Précédent"
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 border border-stone-700/80 text-white flex items-center justify-center backdrop-blur-md transition-all hover:scale-110"
-      >
-        <ChevronLeft className="w-6 h-6 text-stone-200" />
-      </button>
-
-      <button
-        type="button"
-        onClick={nextSlide}
-        aria-label="Slide Suivant"
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/40 hover:bg-black/70 border border-stone-700/80 text-white flex items-center justify-center backdrop-blur-md transition-all hover:scale-110"
-      >
-        <ChevronRight className="w-6 h-6 text-stone-200" />
-      </button>
-
-      {/* Slide Indicators / Dots */}
-      <div className="absolute bottom-24 sm:bottom-28 right-6 sm:right-12 z-20 flex items-center gap-2">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => setCurrentSlide(i)}
-            aria-label={`Aller au slide ${i + 1}`}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              i === currentSlide ? 'w-8 bg-[#C5A880]' : 'w-2 bg-white/40 hover:bg-white/70'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
+    </section>
   );
 };

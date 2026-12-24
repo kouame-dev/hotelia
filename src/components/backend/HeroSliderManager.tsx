@@ -41,11 +41,6 @@ export const PRESET_HERO_IMAGES = [
     category: 'Extérieur & Resort'
   },
   {
-    label: 'Portrait Éditorial Exécutif • 85mm f/4 & Lumière Naturelle',
-    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=85',
-    category: 'Corporate & Affaires'
-  },
-  {
     label: 'Dirigeant d’Affaires Souriant • Cadre Moderne Épuré',
     url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=2000&q=85',
     category: 'Corporate & Affaires'
@@ -564,15 +559,14 @@ export const HeroSliderManager: React.FC = () => {
                 }`}
               >
                 <div className="flex flex-col lg:flex-row items-stretch">
-                  {/* Miniature Image avec Superposition */}
-                  <div className="relative w-full lg:w-72 h-44 sm:h-48 lg:h-auto shrink-0 bg-stone-900 overflow-hidden group">
+                  {/* Miniature Image claire et sans voile */}
+                  <div className="relative w-full lg:w-72 h-44 sm:h-48 lg:h-auto shrink-0 bg-stone-200 overflow-hidden group">
                     <img
                       src={slide.image}
                       alt={slide.title}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center brightness-75 group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-[50%_20%] brightness-[1.05] contrast-[1.05] saturate-[1.12] group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent lg:hidden" />
 
                     {/* Badges d'état (Ordre & Source) */}
                     <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
@@ -1264,38 +1258,38 @@ export const HeroSliderManager: React.FC = () => {
                 <span className="font-mono text-[10px] uppercase font-bold text-stone-500 tracking-wider block">
                   APERÇU DU RENDU EN DIRECT (SITE CLIENT)
                 </span>
-                <div className="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-stone-950 p-6 flex flex-col justify-end text-white border border-stone-700 shadow-inner">
-                  {formData.image && (
-                    <img
-                      src={formData.image}
-                      alt="Preview"
-                      referrerPolicy="no-referrer"
-                      className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.4]"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-
-                  <div className="relative z-10 space-y-2 max-w-xl">
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#C5A880]/30 border border-[#C5A880]/50 text-[10px] font-mono font-bold uppercase tracking-wider text-[#E8D4B8]">
+                <div className="w-full rounded-2xl overflow-hidden bg-[#141311] grid grid-cols-1 sm:grid-cols-12 items-stretch text-white border border-stone-700 shadow-inner min-h-[240px]">
+                  <div className="sm:col-span-5 order-2 sm:order-1 p-5 flex flex-col justify-center space-y-2">
+                    <span className="text-[10px] font-medium tracking-wider text-[#E8D4B8]">
                       {formData.badge || 'Hôtel de Prestige'}
                     </span>
-                    <h4 className="font-serif font-bold text-2xl sm:text-3xl text-white leading-tight">
+                    <h4 className="font-serif font-bold text-xl sm:text-2xl text-white leading-tight">
                       {formData.title || 'Titre du Slide'}
                     </h4>
-                    <p className="text-xs sm:text-sm text-[#E8D4B8] font-light">
+                    <p className="text-xs text-[#E8D4B8] font-light">
                       {formData.subtitle || 'Sous-titre descriptif'}
                     </p>
                     <p className="text-[11px] text-stone-300 line-clamp-2 leading-relaxed">
                       {formData.description || 'Description courte du séjour'}
                     </p>
-                    <div className="pt-2 flex items-center gap-2">
-                      <span className="px-3 py-1.5 rounded-lg bg-[#C5A880] text-slate-950 font-bold text-[10px] uppercase tracking-wider">
-                        {formData.ctaNightText || 'Réserver une Nuitée'} (Dès {formatPrice(formData.startingPriceNight)})
+                    <div className="pt-2 flex flex-wrap items-center gap-2">
+                      <span className="px-3 py-1.5 rounded-lg bg-[#C5A880] text-slate-950 font-bold text-[10px]">
+                        {formData.ctaNightText || 'Réserver une Nuitée'} · Dès {formatPrice(formData.startingPriceNight)}
                       </span>
-                      <span className="px-3 py-1.5 rounded-lg bg-white/20 border border-white/30 text-white font-semibold text-[10px] uppercase tracking-wider">
-                        {formData.ctaHourText || 'À l’Heure'} ({formatPrice(formData.startingPriceHour)}/h)
+                      <span className="px-3 py-1.5 rounded-lg bg-stone-800 border border-stone-600 text-white font-semibold text-[10px]">
+                        {formData.ctaHourText || 'À l’Heure'} · {formatPrice(formData.startingPriceHour)}/h
                       </span>
                     </div>
+                  </div>
+                  <div className="sm:col-span-7 order-1 sm:order-2 relative h-44 sm:h-auto bg-stone-200 overflow-hidden">
+                    {formData.image && (
+                      <img
+                        src={formData.image}
+                        alt="Preview"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-[50%_20%] brightness-[1.05] contrast-[1.05] saturate-[1.12]"
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -1333,73 +1327,82 @@ export const HeroSliderManager: React.FC = () => {
           onClick={() => setPreviewSlide(null)}
         >
           <div
-            className="relative w-full max-w-5xl h-[480px] sm:h-[540px] rounded-3xl overflow-hidden bg-stone-950 shadow-2xl border border-stone-700 flex flex-col justify-between p-8 text-white animate-in zoom-in-95 duration-200"
+            className="relative w-full max-w-5xl rounded-3xl overflow-hidden bg-[#141311] shadow-2xl border border-stone-700 grid grid-cols-1 lg:grid-cols-12 items-stretch text-white animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={previewSlide.image}
-              alt={previewSlide.title}
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.4]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-transparent" />
+            {/* Colonne Gauche : Contenu */}
+            <div className="lg:col-span-5 order-2 lg:order-1 p-7 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium tracking-wider text-[#E8D4B8]">
+                  {previewSlide.badge}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewSlide(null)}
+                  className="lg:hidden p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-            {/* Header Aperçu */}
-            <div className="relative z-10 flex items-center justify-between">
-              <span className="px-3.5 py-1.5 rounded-full bg-[#C5A880]/20 border border-[#C5A880]/40 text-xs font-mono font-bold uppercase tracking-wider text-[#E8D4B8]">
-                {previewSlide.badge}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPreviewSlide(null)}
-                className="p-2 rounded-xl bg-black/60 hover:bg-black/90 text-white border border-white/20 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+              <div className="space-y-4">
+                <h2 className="font-serif font-bold text-3xl sm:text-4xl text-white leading-tight">
+                  {previewSlide.title}
+                </h2>
+                <p className="text-base sm:text-lg text-[#E8D4B8] font-light">
+                  {previewSlide.subtitle}
+                </p>
+                <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                  {previewSlide.description}
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                  <div className="px-4 py-2.5 rounded-xl bg-[#C5A880] text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg">
+                    <Moon className="w-4 h-4" />
+                    <span>
+                      {previewSlide.ctaNightText || 'Réserver une Nuitée'} · Dès {formatPrice(previewSlide.startingPriceNight)}
+                    </span>
+                  </div>
+                  <div className="px-4 py-2.5 rounded-xl bg-stone-800 border border-stone-600 text-white font-semibold text-xs flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-[#C5A880]" />
+                    <span>
+                      {previewSlide.ctaHourText || 'À l’Heure / Day-Use'} · {formatPrice(previewSlide.startingPriceHour)}/h
+                    </span>
+                  </div>
+                </div>
+              </div>
 
-            {/* Contenu Central Aperçu */}
-            <div className="relative z-10 space-y-4 max-w-2xl">
-              <h2 className="font-serif font-bold text-3xl sm:text-5xl text-white leading-tight">
-                {previewSlide.title}
-              </h2>
-              <p className="text-lg sm:text-xl text-[#E8D4B8] font-light">
-                {previewSlide.subtitle}
-              </p>
-              <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-xl">
-                {previewSlide.description}
-              </p>
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <div className="px-5 py-3 rounded-xl bg-[#C5A880] text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg">
-                  <Moon className="w-4 h-4" />
-                  <span>
-                    {previewSlide.ctaNightText || 'Réserver une Nuitée'} (Dès {formatPrice(previewSlide.startingPriceNight)})
-                  </span>
-                </div>
-                <div className="px-5 py-3 rounded-xl bg-white/10 border border-white/30 text-white font-semibold text-xs uppercase tracking-wider flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#C5A880]" />
-                  <span>
-                    {previewSlide.ctaHourText || 'À l’Heure / Day-Use'} ({formatPrice(previewSlide.startingPriceHour)} / h)
-                  </span>
-                </div>
+              <div className="flex items-center justify-between text-xs text-stone-400 border-t border-stone-800 pt-4">
+                <span>Rendu exact sans cover sombre</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const s = previewSlide;
+                    setPreviewSlide(null);
+                    handleOpenEdit(s);
+                  }}
+                  className="text-[#C5A880] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>Modifier ce slide</span>
+                </button>
               </div>
             </div>
 
-            {/* Footer Aperçu */}
-            <div className="relative z-10 flex items-center justify-between text-xs text-stone-400 border-t border-stone-800/80 pt-3">
-              <span>Hotelia Résidence • Rendu exact du Hero Slider Front-End</span>
+            {/* Colonne Droite : Photo pure et éclatante sans cover */}
+            <div className="lg:col-span-7 order-1 lg:order-2 relative h-[280px] sm:h-[360px] lg:min-h-[500px] bg-stone-200 overflow-hidden">
+              <img
+                src={previewSlide.image}
+                alt={previewSlide.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-[50%_20%] brightness-[1.05] contrast-[1.05] saturate-[1.12]"
+              />
               <button
                 type="button"
-                onClick={() => {
-                  const s = previewSlide;
-                  setPreviewSlide(null);
-                  handleOpenEdit(s);
-                }}
-                className="text-[#C5A880] hover:underline font-bold flex items-center gap-1"
+                onClick={() => setPreviewSlide(null)}
+                className="hidden lg:flex absolute top-4 right-4 p-2 rounded-xl bg-white/90 hover:bg-white text-stone-900 shadow-md transition-colors cursor-pointer"
+                aria-label="Fermer l'aperçu"
               >
-                <Edit2 className="w-3.5 h-3.5" />
-                <span>Modifier ce slide</span>
+                <X className="w-5 h-5" />
               </button>
             </div>
           </div>

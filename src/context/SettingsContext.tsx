@@ -75,19 +75,6 @@ export const DEFAULT_HERO_SLIDES: SlideData[] = [
     ctaHourText: 'À l’Heure / Day-Use'
   },
   {
-    id: 2,
-    badge: 'Séjours d’Affaires & Clientèle Corporative',
-    title: 'Accueil Exécutif & Conciergerie VIP',
-    subtitle: 'L’excellence au service des décideurs, cadres & délégations',
-    description: 'Un environnement lumineux et feutré conçu pour allier rendez-vous professionnels de haut niveau, quiétude et confort absolu. WiFi fibre optique dédié, insonorisation 50 dB et accueil personnalisé.',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=85',
-    startingPriceNight: 20000,
-    startingPriceHour: 2500,
-    isActive: true,
-    ctaNightText: 'Réserver un Séjour Affaires',
-    ctaHourText: 'Espace Journée (Day-Use)'
-  },
-  {
     id: 3,
     badge: 'Chambres & Suites Signature',
     title: 'Suites Exécutives & Panoramiques',
@@ -595,9 +582,16 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           heroSlides:
             parsed.heroSlides &&
             Array.isArray(parsed.heroSlides) &&
-            parsed.heroSlides.length >= 6 &&
+            parsed.heroSlides.length >= 1 &&
             !parsed.heroSlides.some((s: any) => s.image && s.image.includes('photo-1566073771259'))
-              ? parsed.heroSlides
+              ? parsed.heroSlides.filter(
+                  (s: any) =>
+                    !(
+                      s.id === 2 &&
+                      (s.image?.includes('photo-1573496359142') ||
+                        s.title === 'Accueil Exécutif & Conciergerie VIP')
+                    )
+                )
               : DEFAULT_HERO_SLIDES,
           footerConfig: {
             ...DEFAULT_FOOTER_CONFIG,
