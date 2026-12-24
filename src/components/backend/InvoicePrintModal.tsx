@@ -22,6 +22,7 @@ import { ReservationItem } from '../../types.ts';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { printThermalTicket } from '../../utils/thermalPrinter.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 
 interface InvoicePrintModalProps {
   reservation: ReservationItem;
@@ -72,47 +73,16 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
       }
     }
 
-    // We add a temporary style block in the document for the exact print media query
-    const styleId = 'hotelia-print-style';
-    const oldStyle = document.getElementById(styleId);
-    if (oldStyle) {
-      oldStyle.remove();
+    const printed = printSingleA4Element('a4-invoice-content', {
+      title: `Facture_${invoiceNumber}`,
+      marginMm: 8,
+      fitSinglePage: true
+    });
+
+    if (printed) {
+      setPrintSuccessAlert(true);
+      setTimeout(() => setPrintSuccessAlert(false), 4000);
     }
-
-    const printStyle = document.createElement('style');
-    printStyle.id = styleId;
-      printStyle.innerHTML = `
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          #a4-invoice-content, #a4-invoice-content * {
-            visibility: visible;
-          }
-          #a4-invoice-content {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 15mm !important;
-            background: #fff !important;
-            box-shadow: none !important;
-            border: none !important;
-          }
-          @page {
-            size: A4 portrait;
-            margin: 10mm;
-          }
-        }
-      `;
-
-    document.head.appendChild(printStyle);
-    window.print();
-
-    setPrintSuccessAlert(true);
-    setTimeout(() => setPrintSuccessAlert(false), 4000);
   };
 
   return (

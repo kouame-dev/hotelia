@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { LoyaltyTier, ClientAccount, FactureGlobaleData, ReservationItem } from '../../types.ts';
 import { FNEInvoiceDocument } from '../backend/FNEInvoiceDocument.tsx';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 
 interface ClientSpaceModalProps {
   isOpen: boolean;
@@ -198,7 +199,11 @@ export const ClientSpaceModal: React.FC<ClientSpaceModalProps> = ({ isOpen, onCl
   };
 
   const handlePrintCurrentInvoice = () => {
-    window.print();
+    printSingleA4Element('printable-global-invoice', {
+      title: `Facture_${selectedInvoice?.numeroFacture || 'Client'}`,
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   // Rendu de la carte de fidélité virtuelle avec dégradé métallique selon le tier

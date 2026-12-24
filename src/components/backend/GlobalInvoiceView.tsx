@@ -47,6 +47,7 @@ import {
   formatDgiQrPayload
 } from '../../utils/fneIvoirienneHelper.ts';
 import { printThermalTicket } from '../../utils/thermalPrinter.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 
 export const GlobalInvoiceView: React.FC = () => {
   const {
@@ -216,112 +217,103 @@ export const GlobalInvoiceView: React.FC = () => {
     setTimeout(() => setFneGeneratedSuccessAlert(null), 5000);
   };
 
-  // Safe isolated printing mechanism ensuring clean white output without blank page
+  // Safe isolated printing mechanism ensuring strictly 1 single A4 page or clean 80mm thermal ticket
   const handlePrintWithFormat = (format: 'a4' | 'thermal') => {
+    const needsSwitch = activeFormat !== format;
     setActiveFormat(format);
+
     const styleId = 'hotelia-global-print-style';
     const oldStyle = document.getElementById(styleId);
     if (oldStyle) {
       oldStyle.remove();
     }
 
-    const printStyle = document.createElement('style');
-    printStyle.id = styleId;
+    const triggerPrint = () => {
+      if (format === 'thermal') {
+        const el = document.getElementById('printable-global-invoice');
+        if (el) {
+          printThermalTicket(el, '80mm', `Facture_${activeInvoice?.numeroFacture || 'Client'}`);
+          setPrintSuccessAlert(true);
+          setTimeout(() => setPrintSuccessAlert(false), 4000);
+          return;
+        }
 
-    if (format === 'thermal') {
-      const el = document.getElementById('printable-global-invoice');
-      if (el) {
-        printThermalTicket(el, '80mm', `Facture_${activeInvoice?.numeroFacture || 'Client'}`);
-        setPrintSuccessAlert(true);
-        setTimeout(() => setPrintSuccessAlert(false), 4000);
+        const printStyle = document.createElement('style');
+        printStyle.id = styleId;
+        printStyle.innerHTML = `
+          @media print {
+            @page {
+              margin: 0;
+              size: 80mm auto;
+            }
+
+            body {
+              width: 80mm;
+              margin: 0 auto;
+              padding: 5mm;
+              font-family: 'Courier New', monospace;
+              font-size: 12px;
+              text-align: left;
+            }
+
+            .center {
+              text-align: center;
+            }
+
+            .ticket-header,
+            .ticket-footer,
+            .total-section {
+              text-align: center;
+            }
+
+            body > * {
+              display: none !important;
+            }
+            #printable-global-invoice, #printable-global-invoice * {
+              visibility: visible !important;
+            }
+            #printable-global-invoice {
+              display: block !important;
+              position: static !important;
+              width: 80mm !important;
+              margin: 0 auto !important;
+              padding: 5mm !important;
+              background: white !important;
+              color: black !important;
+              font-family: 'Courier New', monospace !important;
+              font-size: 12px !important;
+              box-shadow: none !important;
+            }
+          }
+        `;
+        document.head.appendChild(printStyle);
+        window.addEventListener('afterprint', () => printStyle.remove(), { once: true });
+
+        setTimeout(() => {
+          window.print();
+          setPrintSuccessAlert(true);
+          setTimeout(() => setPrintSuccessAlert(false), 4000);
+        }, 80);
         return;
       }
 
-      printStyle.innerHTML = `
-        @media print {
-          @page {
-            margin: 0;
-            size: 80mm auto; /* Définit la largeur du papier à 80mm */
-          }
+      // Format A4 : 1 seule page stricte isolée (évite les 3 copies identiques causées par position: fixed)
+      const printed = printSingleA4Element('printable-global-invoice', {
+        title: `Facture_${activeInvoice?.numeroFacture || 'Client'}`,
+        marginMm: 8,
+        fitSinglePage: true
+      });
+      if (printed) {
+        setPrintSuccessAlert(true);
+        setTimeout(() => setPrintSuccessAlert(false), 4000);
+      }
+    };
 
-          body {
-            width: 80mm;
-            margin: 0 auto;
-            padding: 5mm;
-            font-family: 'Courier New', monospace; /* Police à chasse fixe idéale pour les tickets */
-            font-size: 12px;
-            text-align: left; /* Par défaut aligné à gauche pour le texte/articles */
-          }
-
-          /* Classes pour centrer spécifiquement des éléments */
-          .center {
-            text-align: center;
-          }
-
-          .ticket-header, 
-          .ticket-footer, 
-          .total-section {
-            text-align: center;
-          }
-
-          body * {
-            visibility: hidden !important;
-          }
-          #printable-global-invoice, #printable-global-invoice * {
-            visibility: visible !important;
-          }
-          #printable-global-invoice {
-            display: block !important;
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 80mm !important;
-            margin: 0 auto !important;
-            padding: 5mm !important;
-            background: white !important;
-            color: black !important;
-            font-family: 'Courier New', monospace !important;
-            font-size: 12px !important;
-            box-shadow: none !important;
-          }
-        }
-      `;
+    if (needsSwitch) {
+      setTimeout(triggerPrint, 120);
     } else {
-      printStyle.innerHTML = `
-        @media print {
-          body * {
-            visibility: hidden !important;
-          }
-          #printable-global-invoice, #printable-global-invoice * {
-            visibility: visible !important;
-          }
-          #printable-global-invoice {
-            position: fixed !important;
-            left: 0 !important;
-            top: 0 !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 24px !important;
-            background: white !important;
-            color: #111 !important;
-            box-shadow: none !important;
-            border: none !important;
-          }
-          @page {
-            size: A4 portrait;
-            margin: 12mm;
-          }
-        }
-      `;
+      triggerPrint();
     }
-
-    document.head.appendChild(printStyle);
-
-    setTimeout(() => {
-      window.print();
-      setPrintSuccessAlert(true);
-      setTimeout(() => setPrintSuccessAlert(false), 4000);
-    }, 120);
   };
 
   const handlePrint = () => {

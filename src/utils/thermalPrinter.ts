@@ -181,9 +181,19 @@ export function printThermalTicket(
     frameDoc.close();
 
     // Copier tous les styles de la page hôte pour conserver Tailwind et les variables CSS
+    // (en excluant les styles d'impression dynamiques A4)
     try {
+      const excludedIds = new Set([
+        'a4-single-print-style',
+        'hotelia-global-print-style',
+        'hotelia-print-style',
+        'dynamic-partial-pay-style',
+        'dynamic-pos-print-style',
+        'global-thermal-print-style'
+      ]);
       const styles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'));
       styles.forEach((s) => {
+        if (s.id && excludedIds.has(s.id)) return;
         try {
           frameDoc.head.appendChild(s.cloneNode(true));
         } catch {
@@ -193,6 +203,21 @@ export function printThermalTicket(
     } catch {
       // Ignore
     }
+
+    // Réappliquer le style thermique en dernier pour écraser le @page A4 par défaut de la page hôte
+    const finalThermalStyle = frameDoc.createElement('style');
+    const paperWidth = rollWidth === '58mm' ? '58mm' : '80mm';
+    finalThermalStyle.textContent = `
+      ${UNIFIED_THERMAL_CSS}
+      @page {
+        margin: 0 !important;
+        size: ${paperWidth} auto !important;
+      }
+      body {
+        width: ${paperWidth} !important;
+      }
+    `;
+    frameDoc.head.appendChild(finalThermalStyle);
 
     // Déclenchement temporisé pour garantir le rendu complet
     setTimeout(() => {

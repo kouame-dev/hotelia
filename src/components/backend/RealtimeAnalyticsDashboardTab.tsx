@@ -21,6 +21,7 @@ import {
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { ReservationItem, ChambreConfig, TypeChambreConfig } from '../../types.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   TrendingUp,
   TrendingDown,
@@ -379,38 +380,17 @@ export const RealtimeAnalyticsDashboardTab: React.FC<RealtimeAnalyticsDashboardT
     ].filter((item) => item.value > 0);
   }, [realTimeTodayStats]);
 
-  // Impression
+  // Impression A4 unique et isolée
   const handlePrintDashboard = () => {
-    window.print();
+    printSingleA4Element('realtime-analytics-container', {
+      title: 'Tableau_de_Bord_Analytique',
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   return (
     <div className="space-y-6 font-sans">
-      {/* Styles d'impression A4 */}
-      <style>{`
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          #realtime-analytics-container, #realtime-analytics-container * {
-            visibility: visible;
-          }
-          #realtime-analytics-container {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            margin: 0;
-            padding: 10mm;
-            background: white !important;
-            color: black !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-        }
-      `}</style>
-
       {/* Conteneur principal */}
       <div id="realtime-analytics-container" className="space-y-6">
         {/* En-tête Principal & Barre de Contrôle Temps Réel */}

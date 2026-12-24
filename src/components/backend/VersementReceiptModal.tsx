@@ -22,6 +22,7 @@ import {
 import { VersementCaisse } from '../../types.ts';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { printThermalTicket } from '../../utils/thermalPrinter.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 
 interface VersementReceiptModalProps {
   versement: VersementCaisse;
@@ -47,9 +48,13 @@ export const VersementReceiptModal: React.FC<VersementReceiptModalProps> = ({
     }
   };
 
-  // 2. Impression A4 standard
+  // 2. Impression A4 standard isolée (1 seule copie stricte)
   const handlePrintA4 = () => {
-    window.print();
+    printSingleA4Element(a4ContainerRef.current, {
+      title: `Bordereau_${versement.numeroRecu}`,
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   // 3. Téléchargement PDF officiel (via jsPDF)

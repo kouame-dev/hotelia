@@ -70,11 +70,11 @@ textarea:focus {
 }
 
 /* ========================================================================= */
-/* UNIFORMISATION DU STYLE D'IMPRESSION THERMIQUE (80MM AUTO)               */
+/* FORMAT D'IMPRESSION PAR DÉFAUT (A4 PORTRAIT) & TICKETS THERMIQUES 80MM    */
 /* ========================================================================= */
 @page {
-  margin: 0;
-  size: 80mm auto; /* Définit la largeur du papier à 80mm */
+  size: A4 portrait;
+  margin: 10mm;
 }
 
 /* Classes pour centrer spécifiquement des éléments */
@@ -93,8 +93,7 @@ textarea:focus {
 #thermal-ticket-content,
 #pos-thermal-ticket-screen,
 #restaurant-ticket-preview-box,
-#partial-payments-thermal,
-#printable-global-invoice {
+#partial-payments-thermal {
   width: 80mm;
   margin: 0 auto;
   padding: 5mm;

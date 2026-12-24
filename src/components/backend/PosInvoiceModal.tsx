@@ -22,6 +22,7 @@ import { PosSale } from '../../types.ts';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { printThermalTicket } from '../../utils/thermalPrinter.ts';
+import { cleanupStalePrintStyles } from '../../utils/a4Printer.ts';
 import { jsPDF } from 'jspdf';
 
 interface PosInvoiceModalProps {
@@ -75,9 +76,8 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
       }
     }
 
-    // Supprimer le style précédent s'il existe
-    const existingStyle = document.getElementById('dynamic-pos-print-style');
-    if (existingStyle) existingStyle.remove();
+    // Nettoyer tous les styles d'impression précédents pour éviter tout conflit inter-modales
+    cleanupStalePrintStyles();
 
     const printStyle = document.createElement('style');
     printStyle.id = 'dynamic-pos-print-style';
@@ -89,7 +89,7 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
         }
       }
       @media print {
-        /* Masquer toute l'application et les modales pour empêcher toute page blanche */
+        /* Masquer toute l'application et les modales pour empêcher toute page blanche ou copie multiple */
         #root,
         body > *:not(#pos-print-portal-root) {
           display: none !important;
@@ -102,6 +102,7 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
           color: #000000 !important;
           width: 100% !important;
           height: auto !important;
+          min-height: 0 !important;
           overflow: visible !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
@@ -124,6 +125,10 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
           box-shadow: none !important;
           border: none !important;
           overflow: visible !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          break-after: avoid !important;
+          page-break-after: avoid !important;
         }
 
         #pos-print-portal-root * {
@@ -135,6 +140,7 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
     `;
 
     document.head.appendChild(printStyle);
+    window.addEventListener('afterprint', () => printStyle.remove(), { once: true });
 
     setTimeout(() => {
       window.print();

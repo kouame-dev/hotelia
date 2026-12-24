@@ -24,6 +24,7 @@ import { ReservationItem, PaiementPartiel, PaymentMethod } from '../../types.ts'
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { printThermalTicket } from '../../utils/thermalPrinter.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import { jsPDF } from 'jspdf';
 
 interface ClientPartialPaymentsModalProps {
@@ -241,47 +242,17 @@ export const ClientPartialPaymentsModal: React.FC<ClientPartialPaymentsModalProp
     `;
 
     document.head.appendChild(printStyle);
+    window.addEventListener('afterprint', () => printStyle.remove(), { once: true });
     window.print();
   };
 
-  // Impression Format A4
+  // Impression Format A4 (1 seule copie stricte)
   const handlePrintA4 = () => {
-    const existingStyle = document.getElementById('dynamic-partial-pay-style');
-    if (existingStyle) existingStyle.remove();
-
-    const printStyle = document.createElement('style');
-    printStyle.id = 'dynamic-partial-pay-style';
-
-    printStyle.innerHTML = `
-      @media print {
-        body * {
-          visibility: hidden;
-        }
-        #partial-payments-a4, #partial-payments-a4 * {
-          visibility: visible;
-        }
-        #partial-payments-a4 {
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: 100% !important;
-          max-width: 100% !important;
-          margin: 0 !important;
-          padding: 15mm !important;
-          background: #fff !important;
-          color: #000 !important;
-          box-shadow: none !important;
-          border: none !important;
-        }
-        @page {
-          size: A4 portrait;
-          margin: 10mm;
-        }
-      }
-    `;
-
-    document.head.appendChild(printStyle);
-    window.print();
+    printSingleA4Element('partial-payments-a4', {
+      title: `Releve_Paiements_${selectedReservation?.clientNom || 'Client'}`,
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   // Export PDF via jsPDF

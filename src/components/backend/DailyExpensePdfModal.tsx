@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { ExpenseItem } from '../../types.ts';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 
 interface DailyExpensePdfModalProps {
   isOpen: boolean;
@@ -87,43 +88,15 @@ export const DailyExpensePdfModal: React.FC<DailyExpensePdfModalProps> = ({
   const documentReference = `BORD-DEP-${selectedDate.replace(/-/g, '')}-001`;
 
   const handlePrint = () => {
-    window.print();
+    printSingleA4Element(printContainerRef.current || 'daily-expense-print-container', {
+      title: documentReference,
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:p-0 print:bg-white print:overflow-visible">
-      {/* Styles d'impression dédiés A4 */}
-      <style>{`
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          #daily-expense-print-container, #daily-expense-print-container * {
-            visibility: visible;
-          }
-          #daily-expense-print-container {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            margin: 0;
-            padding: 18mm 15mm;
-            background: white !important;
-            color: black !important;
-            font-size: 11pt;
-            box-shadow: none !important;
-            border: none !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-          @page {
-            size: A4 portrait;
-            margin: 12mm 10mm;
-          }
-        }
-      `}</style>
-
       <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] print:max-h-none print:shadow-none print:rounded-none">
         {/* Barre de contrôle supérieure (non imprimée) */}
         <div className="no-print bg-stone-900 text-white px-6 py-4 flex items-center justify-between border-b border-stone-800 shrink-0">

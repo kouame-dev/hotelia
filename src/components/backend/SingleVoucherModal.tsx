@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { ExpenseItem } from '../../types.ts';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 
 interface SingleVoucherModalProps {
   isOpen: boolean;
@@ -34,7 +35,11 @@ export const SingleVoucherModal: React.FC<SingleVoucherModalProps> = ({
   if (!isOpen || !expense) return null;
 
   const handlePrint = () => {
-    window.print();
+    printSingleA4Element('single-voucher-container', {
+      title: expense.numeroPiece || `SC-${expense.id}`,
+      marginMm: 10,
+      fitSinglePage: true
+    });
   };
 
   const formattedDate = new Date((expense.date || new Date().toISOString().split('T')[0]) + 'T12:00:00').toLocaleDateString('fr-FR', {
@@ -46,33 +51,6 @@ export const SingleVoucherModal: React.FC<SingleVoucherModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:p-0 print:bg-white print:overflow-visible">
-      {/* Styles d'impression dédiés bon individuel */}
-      <style>{`
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          #single-voucher-container, #single-voucher-container * {
-            visibility: visible;
-          }
-          #single-voucher-container {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            margin: 0;
-            padding: 10mm;
-            background: white !important;
-            color: black !important;
-            box-shadow: none !important;
-            border: none !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-        }
-      `}</style>
-
       <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] print:max-h-none print:shadow-none print:rounded-none">
         {/* Barre supérieure */}
         <div className="no-print bg-stone-900 text-white px-6 py-4 flex items-center justify-between border-b border-stone-800 shrink-0">
