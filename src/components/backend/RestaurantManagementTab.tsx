@@ -44,6 +44,7 @@ import { playPosBeep } from '../../utils/soundEffects.ts';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { printThermalTicket, downloadThermalReceiptPdf } from '../../utils/thermalPrinter.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   RestaurantTable,
   RestaurantMenuItem,
@@ -3168,7 +3169,7 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
             </div>
 
             {/* Aperçu Ticket Restaurant */}
-            <div id="restaurant-ticket-preview-box" className="thermal-ticket-container bg-stone-50 border border-stone-300 rounded-xl p-4 font-mono text-xs text-stone-800 space-y-2 max-h-80 overflow-y-auto shadow-inner">
+            <div id="restaurant-ticket-preview-box" className={`${printFormat === 'thermal' ? 'thermal-ticket-container font-mono' : 'font-sans'} bg-stone-50 border border-stone-300 rounded-xl p-4 text-xs text-stone-800 space-y-2 max-h-80 overflow-y-auto shadow-inner`}>
               <div className="ticket-header center border-b border-stone-300 pb-2">
                 <span className="font-bold text-sm block tracking-wider uppercase">HÔTEL REFUGE BANANERAIE DE BONGOUANOU</span>
                 <span className="font-bold text-xs block text-emerald-800 uppercase">RESTAURANT &amp; BAR LOUNGE</span>
@@ -3363,11 +3364,13 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
                       const el = document.getElementById('restaurant-ticket-preview-box');
                       if (el) {
                         printThermalTicket(el, '80mm', `Ticket ${orderToPrint.numeroCommande}`);
-                      } else {
-                        window.print();
                       }
                     } else {
-                      window.print();
+                      printSingleA4Element('restaurant-ticket-preview-box', {
+                        title: `Facture_Restaurant_${orderToPrint.numeroCommande}`,
+                        marginMm: 10,
+                        fitSinglePage: true
+                      });
                     }
                   }}
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-md flex items-center gap-1.5"
@@ -4044,7 +4047,7 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
             </div>
 
             {/* Ticket Reçu d'Acompte imprimable */}
-            <div className="bg-stone-50 border border-stone-300 rounded-xl p-4 font-mono text-xs text-stone-800 space-y-2.5 shadow-inner">
+            <div id="restaurant-acompte-receipt-box" className="bg-stone-50 border border-stone-300 rounded-xl p-4 font-mono text-xs text-stone-800 space-y-2.5 shadow-inner">
               <div className="text-center border-b border-stone-300 pb-2">
                 <span className="font-bold text-sm block tracking-wider">HOTELIA RESORT &amp; SPA</span>
                 <span className="font-bold text-xs block text-emerald-800">RESTAURANT LE REFUGE</span>
@@ -4119,7 +4122,11 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => printSingleA4Element('restaurant-acompte-receipt-box', {
+                  title: `Recu_Acompte_${receiptAcompteToPrint.reference}`,
+                  marginMm: 10,
+                  fitSinglePage: true
+                })}
                 className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-md flex items-center gap-1.5"
               >
                 <Printer className="w-4 h-4" />

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   Sparkles,
   CheckCircle2,
@@ -1075,7 +1076,11 @@ export const HousekeepingManagementTab: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => printSingleA4Element('housekeeping-roadmap-a4', {
+                    title: 'Feuille_Route_Gouvernante',
+                    marginMm: 8,
+                    fitSinglePage: true
+                  })}
                   className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-sm"
                 >
                   <Printer className="w-4 h-4" />
@@ -1092,7 +1097,7 @@ export const HousekeepingManagementTab: React.FC = () => {
             </div>
 
             {/* Document imprimable */}
-            <div className="p-8 print:p-0 space-y-6 font-serif">
+            <div id="housekeeping-roadmap-a4" className="p-8 print:p-0 space-y-6 font-serif">
               <div className="border-b-2 border-stone-900 pb-4 flex items-start justify-between">
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-stone-900 uppercase">

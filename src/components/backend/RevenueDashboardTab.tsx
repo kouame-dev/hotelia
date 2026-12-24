@@ -8,6 +8,7 @@ import { MobileMoneyVsExpensesChart } from './MobileMoneyVsExpensesChart.tsx';
 import { HotelKpisVisualization } from './HotelKpisVisualization.tsx';
 import { MonthlyOccupancyAndRoomTypeRevenueChart } from './MonthlyOccupancyAndRoomTypeRevenueChart.tsx';
 import { RealtimeAnalyticsDashboardTab } from './RealtimeAnalyticsDashboardTab.tsx';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   BarChart3,
   TrendingUp,
@@ -1425,7 +1426,14 @@ export const RevenueDashboardTab: React.FC<RevenueDashboardTabProps> = ({ onGoTo
             {/* Impression Bilan */}
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => {
+                const container = (document.activeElement?.closest('.space-y-6') as HTMLElement | null) || document.getElementById('root');
+                printSingleA4Element(container, {
+                  title: 'Tableau_de_Bord_Revenus',
+                  marginMm: 8,
+                  fitSinglePage: true
+                });
+              }}
               className="px-3 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-stone-400 hover:text-white border border-stone-800 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-all"
               title="Imprimer directement le tableau de bord"
             >

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { ReservationItem, ReservationType, ReservationStatus } from '../../types.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -905,15 +906,19 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
       {/* 6. VUE 3 : AGENDA LISTE CHRONOLOGIQUE DES SÉJOURS DU MOIS                 */}
       {/* ========================================================================= */}
       {viewMode === 'agenda_list' && (
-        <div className="bg-white border border-stone-200 rounded-3xl shadow-sm overflow-hidden">
+        <div id="room-agenda-list-print" className="bg-white border border-stone-200 rounded-3xl shadow-sm overflow-hidden">
           <div className="p-4 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
             <span className="text-xs font-bold text-stone-800">
               Liste chronologique des réservations ({filteredReservations.length} séjours en {monthNames[month]} {year})
             </span>
             <button
               type="button"
-              onClick={() => window.print()}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 font-semibold text-xs transition-colors"
+              onClick={() => printSingleA4Element('room-agenda-list-print', {
+                title: `Liste_Reservations_${monthNames[month]}_${year}`,
+                marginMm: 8,
+                fitSinglePage: true
+              })}
+              className="no-print flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 font-semibold text-xs transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimer la liste</span>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   Utensils,
   Calendar,
@@ -394,7 +395,11 @@ export const RestaurantReservationPage: React.FC<RestaurantReservationPageProps>
   };
 
   const handlePrintReceipt = () => {
-    window.print();
+    printSingleA4Element('restaurant-order-receipt-print', {
+      title: `Recu_Commande_${confirmedOrder?.numeroCommande || 'Restaurant'}`,
+      marginMm: 10,
+      fitSinglePage: true
+    });
   };
 
   return (
@@ -1750,7 +1755,7 @@ export const RestaurantReservationPage: React.FC<RestaurantReservationPageProps>
                 </div>
 
                 {/* Ticket Reçu Imprimable */}
-                <div className="p-6 rounded-2xl bg-stone-50 border border-stone-200 text-left space-y-4 font-mono text-xs">
+                <div id="restaurant-order-receipt-print" className="p-6 rounded-2xl bg-stone-50 border border-stone-200 text-left space-y-4 font-mono text-xs">
                   <div className="text-center border-b border-stone-200 pb-3 space-y-0.5">
                     <span className="font-bold text-sm block tracking-wider text-stone-900">
                       HÔTEL LE REFUGE DE BONGOUANOU

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   AlertTriangle,
   AlertCircle,
@@ -134,11 +135,18 @@ export const HotelConsumablesAlertBanner: React.FC<HotelConsumablesAlertBannerPr
   };
 
   const handlePrintInventoryList = () => {
-    window.print();
+    printSingleA4Element(
+      document.getElementById('consumables-order-summary-print') || document.getElementById('consumables-alert-banner-print'),
+      {
+        title: 'Bon_Commande_Consommables',
+        marginMm: 8,
+        fitSinglePage: true
+      }
+    );
   };
 
   return (
-    <div className={`mb-6 animate-in fade-in slide-in-from-top-2 duration-300 font-sans ${standalone ? 'p-1' : ''}`}>
+    <div id="consumables-alert-banner-print" className={`mb-6 animate-in fade-in slide-in-from-top-2 duration-300 font-sans ${standalone ? 'p-1' : ''}`}>
       {/* Toast de succès */}
       {successToast && (
         <div className="mb-3 p-3.5 bg-emerald-950/90 border border-emerald-500/60 rounded-xl text-emerald-100 text-xs flex items-center justify-between shadow-xl backdrop-blur-xs animate-in zoom-in-95">
@@ -638,7 +646,7 @@ export const HotelConsumablesAlertBanner: React.FC<HotelConsumablesAlertBannerPr
       {/* MODAL 3 : Récapitulatif Bon de Commande Généré */}
       {isOrderSummaryOpen && lastOrderCreated && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#1C1B18] text-white rounded-2xl max-w-lg w-full p-6 border border-stone-700 shadow-2xl animate-in zoom-in-95">
+          <div id="consumables-order-summary-print" className="bg-[#1C1B18] text-white rounded-2xl max-w-lg w-full p-6 border border-stone-700 shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center justify-between pb-3 border-b border-stone-800">
               <div className="flex items-center gap-2">
                 <PackageCheck className="w-5 h-5 text-emerald-400" />

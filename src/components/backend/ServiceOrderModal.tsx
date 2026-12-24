@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   ShoppingBag,
   Plus,
@@ -257,7 +258,11 @@ export const ServiceOrderModal: React.FC<ServiceOrderModalProps> = ({
   };
 
   const handlePrintVoucher = () => {
-    window.print();
+    printSingleA4Element('service-order-voucher-print', {
+      title: `Bon_Services_${createdOrderNumber || 'POS'}`,
+      marginMm: 10,
+      fitSinglePage: true
+    });
   };
 
   // Filtered services for the touch grid
@@ -351,7 +356,7 @@ export const ServiceOrderModal: React.FC<ServiceOrderModalProps> = ({
 
         {/* Content Body: Split View (Touch Grid on Left, POS Ticket on Right) */}
         {isSuccess ? (
-          <div className="flex-1 overflow-y-auto p-8 text-center space-y-6 flex flex-col justify-center items-center">
+          <div id="service-order-voucher-print" className="flex-1 overflow-y-auto p-8 text-center space-y-6 flex flex-col justify-center items-center">
             <div className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-xl">
               <CheckCircle2 className="w-12 h-12" />
             </div>

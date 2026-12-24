@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   AlertTriangle,
   AlertCircle,
@@ -1243,7 +1244,7 @@ export const RestaurantStockAlertsTab: React.FC<RestaurantStockAlertsTabProps> =
       {/* Modal 3 : Impression Fiche d'Inventaire & Réassort */}
       {isPrintSheetOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white text-stone-900 rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+          <div id="stock-alerts-print-sheet" className="bg-white text-stone-900 rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3">
               <div>
                 <h3 className="font-serif font-bold text-lg text-stone-900">
@@ -1289,7 +1290,7 @@ export const RestaurantStockAlertsTab: React.FC<RestaurantStockAlertsTabProps> =
               </tbody>
             </table>
 
-            <div className="flex items-center justify-between pt-3 border-t border-stone-200 text-xs">
+            <div className="no-print flex items-center justify-between pt-3 border-t border-stone-200 text-xs">
               <span className="font-bold">
                 Budget prévisionnel total : {formatPrice(totalBudgetEstime)}
               </span>
@@ -1303,7 +1304,11 @@ export const RestaurantStockAlertsTab: React.FC<RestaurantStockAlertsTabProps> =
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => printSingleA4Element('stock-alerts-print-sheet', {
+                    title: 'Fiche_Reapprovisionnement_Stocks',
+                    marginMm: 8,
+                    fitSinglePage: true
+                  })}
                   className="px-4 py-2 rounded-xl bg-[#C5A880] text-slate-950 font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />

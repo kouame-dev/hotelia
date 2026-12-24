@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useHotelSettings, DEFAULT_FNE_IVOIRIENNE_CONFIG } from '../../context/SettingsContext.tsx';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   ShieldCheck,
   Building,
@@ -126,47 +127,11 @@ export const GlobalFneGeneratorModal: React.FC<GlobalFneGeneratorModalProps> = (
   const totalNetAPayer = totalBrut + taxeSejourTotale + montantAIRSI;
 
   const handlePrint = () => {
-    const printContent = document.getElementById('printable-fne-global-content');
-    if (!printContent) return;
-
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      window.print();
-      return;
-    }
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Facture Normalisée Électronique (FNE) - ${fneNumero}</title>
-          <style>
-            body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; color: #111; }
-            .tricolor { height: 6px; display: flex; width: 100%; margin-bottom: 12px; }
-            .tricolor .orange { background: #f97316; flex: 1; }
-            .tricolor .white { background: #ffffff; flex: 1; }
-            .tricolor .green { background: #16a34a; flex: 1; }
-            table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-            th, td { border: 1px solid #ddd; padding: 8px; font-size: 11px; text-align: left; }
-            th { background-color: #f3f4f6; font-weight: bold; }
-            .text-right { text-align: right; }
-            .text-center { text-align: center; }
-            .totals { margin-top: 15px; width: 320px; margin-left: auto; }
-            .totals table td { border: none; padding: 4px 0; }
-            .totals .grand-total { font-size: 14px; font-weight: bold; border-top: 2px solid #000; padding-top: 6px; }
-            .stamp { border: 2px solid #ea580c; border-radius: 8px; padding: 8px; display: inline-block; color: #c2410c; font-weight: bold; font-size: 10px; text-transform: uppercase; margin-top: 15px; }
-            .footer-legal { font-size: 9px; color: #666; margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 10px; text-align: center; }
-          </style>
-        </head>
-        <body>
-          ${printContent.innerHTML}
-          <script>
-            window.onload = function() { window.print(); window.close(); }
-          </script>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+    printSingleA4Element('printable-fne-global-content', {
+      title: `Facture_FNE_${fneNumero}`,
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   const handleCopyFneDetails = () => {

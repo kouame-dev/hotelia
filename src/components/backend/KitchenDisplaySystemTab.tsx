@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { RestaurantOrder, RestaurantOrderItem } from '../../types.ts';
+import { printThermalTicket } from '../../utils/thermalPrinter.ts';
 import {
   ChefHat,
   Flame,
@@ -739,7 +740,7 @@ export const KitchenDisplaySystemTab: React.FC = () => {
             </div>
 
             {/* Ticket thermique 80mm */}
-            <div className="p-6 bg-stone-50 font-mono text-xs text-stone-800 space-y-4">
+            <div id="kds-kitchen-order-ticket" className="p-6 bg-stone-50 font-mono text-xs text-stone-800 space-y-4">
               <div className="text-center border-b border-dashed border-stone-300 pb-3">
                 <span className="font-bold text-sm block">HOTELIA RESTAURANT</span>
                 <span className="text-[11px] text-stone-500 block">BON PRODUCTION CUISINE</span>
@@ -790,7 +791,7 @@ export const KitchenDisplaySystemTab: React.FC = () => {
             <div className="p-4 bg-white border-t border-stone-200 flex gap-2">
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => printThermalTicket(document.getElementById('kds-kitchen-order-ticket') || '', '80mm', `Bon_Cuisine_${selectedOrderToPrint.numeroCommande}`)}
                 className="flex-1 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
                 <Printer className="w-4 h-4" />

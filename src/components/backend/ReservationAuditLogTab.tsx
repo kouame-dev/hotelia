@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { AuditLogEntry, AuditActionType } from '../../types.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import {
   History,
   ShieldCheck,
@@ -542,9 +543,13 @@ export const ReservationAuditLogTab: React.FC<ReservationAuditLogTabProps> = ({
     }
   };
 
-  // Impression du registre
+  // Impression du registre sur 1 seule page A4
   const handlePrint = () => {
-    window.print();
+    printSingleA4Element('audit-log-print-container', {
+      title: 'Journal_Audit_Reservations',
+      marginMm: 8,
+      fitSinglePage: true
+    });
   };
 
   // Copie de l'événement en cours d'inspection
@@ -557,7 +562,7 @@ export const ReservationAuditLogTab: React.FC<ReservationAuditLogTabProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div id="audit-log-print-container" className="space-y-6">
       {/* 1. Header principal du Journal d'Audit & Traçabilité Système */}
       <div className="bg-[#1C1B18] text-white rounded-3xl p-6 sm:p-8 border border-stone-800 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -mr-24 -mt-24"></div>

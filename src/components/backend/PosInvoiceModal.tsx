@@ -22,7 +22,7 @@ import { PosSale } from '../../types.ts';
 import { useHotelData } from '../../context/HotelDataContext.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
 import { printThermalTicket } from '../../utils/thermalPrinter.ts';
-import { cleanupStalePrintStyles } from '../../utils/a4Printer.ts';
+import { printSingleA4Element } from '../../utils/a4Printer.ts';
 import { jsPDF } from 'jspdf';
 
 interface PosInvoiceModalProps {
@@ -76,77 +76,22 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
       }
     }
 
-    // Nettoyer tous les styles d'impression précédents pour éviter tout conflit inter-modales
-    cleanupStalePrintStyles();
-
-    const printStyle = document.createElement('style');
-    printStyle.id = 'dynamic-pos-print-style';
-
-    printStyle.innerHTML = `
-      @media screen {
-        #pos-print-portal-root {
-          display: none !important;
-        }
-      }
-      @media print {
-        /* Masquer toute l'application et les modales pour empêcher toute page blanche ou copie multiple */
-        #root,
-        body > *:not(#pos-print-portal-root) {
-          display: none !important;
-        }
-
-        html, body {
-          margin: 0 !important;
-          padding: 0 !important;
-          background: #ffffff !important;
-          color: #000000 !important;
-          width: 100% !important;
-          height: auto !important;
-          min-height: 0 !important;
-          overflow: visible !important;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-
-        @page {
-          size: A4 portrait !important;
-          margin: 8mm !important;
-        }
-
-        #pos-print-portal-root {
-          display: block !important;
-          position: static !important;
-          width: 100% !important;
-          max-width: 100% !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          background: #ffffff !important;
-          color: #000000 !important;
-          box-shadow: none !important;
-          border: none !important;
-          overflow: visible !important;
-          break-inside: avoid !important;
-          page-break-inside: avoid !important;
-          break-after: avoid !important;
-          page-break-after: avoid !important;
-        }
-
-        #pos-print-portal-root * {
-          box-sizing: border-box !important;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-      }
-    `;
-
-    document.head.appendChild(printStyle);
-    window.addEventListener('afterprint', () => printStyle.remove(), { once: true });
-
+    // Attendre le rendu A4 dans le portail puis imprimer strictement sur 1 seule page A4
     setTimeout(() => {
-      window.print();
-      setPrintSuccessAlert(`Facture A4 #${sale.numeroTicket} envoyée à l'imprimante.`);
-      setTimeout(() => setPrintSuccessAlert(null), 4000);
-    }, 120);
+      const portalRoot = document.getElementById('pos-print-portal-root');
+      const a4Node = (portalRoot?.firstElementChild as HTMLElement | null) || portalRoot;
+      if (a4Node) {
+        const printed = printSingleA4Element(a4Node, {
+          title: `Facture_POS_${sale.numeroTicket}`,
+          marginMm: 8,
+          fitSinglePage: true
+        });
+        if (printed) {
+          setPrintSuccessAlert(`Facture A4 #${sale.numeroTicket} envoyée à l'imprimante.`);
+          setTimeout(() => setPrintSuccessAlert(null), 4000);
+        }
+      }
+    }, 100);
   };
 
   // 2. Génération et téléchargement PDF via jsPDF (Thermique 80mm ou A4 Facture)
