@@ -1,13 +1,12 @@
 /**
- * Utilitaire d'impression A4 isolée garantissant STRICTEMENT 1 seule et unique page A4
- * dans le visualisateur d'impression du navigateur (Chrome, Edge, Firefox, Safari).
+ * Utilitaire d'impression A4 par IFRAME STRICTEMENT ISOLÉE.
  *
- * Correctifs clés :
- * - Aucun `!important` invalide dans `@page` (Chrome ignore la règle si `!important` est présent)
- * - Masquage complet (`display: none`) du reste du document
- * - Calcul précis de la hauteur réelle avec facteur de sécurité + mise à l'échelle proportionnelle (`zoom`)
- * - Verrouillage strict `max-height` à la zone imprimable d'une unique page A4 (`overflow: hidden`)
- *   rendant mathématiquement impossible la génération de 2, 3 ou 9 pages.
+ * Pourquoi une iframe dédiée ?
+ * - Le Back-Office (~9 pages de hauteur) est TOTALEMENT absent du document imprimé.
+ * - Zéro interférence avec `position: fixed`, `visibility: hidden`, `max-h-[96vh]` ou les modales.
+ * - Zéro conflit avec les règles `@page` thermiques 80mm / 58mm ou d'autres modales.
+ * - Mesure exacte à la largeur A4 réelle dans l'iframe + mise à l'échelle proportionnelle (`zoom`)
+ *   + verrouillage strict à EXACTEMENT 1 seule et unique page A4 (`1 / 1`).
  */
 
 const STALE_STYLE_IDS = [
@@ -19,6 +18,7 @@ const STALE_STYLE_IDS = [
   'global-thermal-print-style'
 ];
 
+const FRAME_ID = 'a4-single-print-isolation-frame';
 const PORTAL_ID = 'a4-single-print-portal';
 const STYLE_ID = 'a4-single-print-style';
 const PX_PER_MM = 3.7795275591;
@@ -31,7 +31,7 @@ export interface SingleA4PrintOptions {
 }
 
 /**
- * Nettoie tous les conteneurs et styles d'impression dynamiques résiduels.
+ * Nettoie tous les conteneurs, iframes et styles d'impression dynamiques résiduels.
  */
 export function cleanupStalePrintStyles(): void {
   if (typeof document === 'undefined') return;
@@ -40,6 +40,9 @@ export function cleanupStalePrintStyles(): void {
     const el = document.getElementById(id);
     if (el) el.remove();
   }
+
+  const prevFrame = document.getElementById(FRAME_ID);
+  if (prevFrame) prevFrame.remove();
 
   const portal = document.getElementById(PORTAL_ID);
   if (portal) portal.remove();
@@ -51,7 +54,171 @@ export function cleanupStalePrintStyles(): void {
 }
 
 /**
- * Imprime un élément HTML sur EXACTEMENT 1 seule et unique page A4.
+ * Retire toute règle `@page { ... }` d'un bloc CSS afin qu'aucune feuille hôte
+ * (ex: 80mm ou marges différentes) ne vienne contredire le format A4 unique.
+ */
+function stripAtPageRules(cssText: string): string {
+  return cssText.replace(/@page\b[^{]*\{[^}]*\}/gi, '');
+}
+
+/**
+ * Prépare un clone propre de l'élément à imprimer (sans IDs dupliqués, sans scroll/max-height,
+ * sans boutons ni contrôles `.no-print` / `.print:hidden`).
+ */
+function prepareCleanClone(sourceEl: HTMLElement): HTMLElement {
+  const clone = sourceEl.cloneNode(true) as HTMLElement;
+  clone.removeAttribute('id');
+
+  clone.classList.remove(
+    'hidden',
+    'thermal-ticket-container',
+    'max-h-screen',
+    'max-h-80',
+    'max-h-96',
+    'max-h-[96vh]',
+    'max-h-[92vh]',
+    'max-h-[90vh]',
+    'max-h-[85vh]',
+    'overflow-hidden',
+    'overflow-y-auto',
+    'overflow-x-auto',
+    'overflow-auto',
+    'max-w-sm',
+    'max-w-md',
+    'max-w-xs'
+  );
+  clone.classList.add('a4-single-print-content');
+
+  // Supprimer les id dupliqués à l'intérieur du clone pour éviter tout ciblage thermique (#...)
+  clone.querySelectorAll('[id]').forEach((node) => {
+    node.removeAttribute('id');
+  });
+
+  // Retirer les classes de limitation de hauteur / scroll sur les enfants clonés
+  clone.querySelectorAll('.overflow-y-auto, .overflow-auto, .overflow-hidden').forEach((node) => {
+    node.classList.remove(
+      'overflow-y-auto',
+      'overflow-auto',
+      'overflow-hidden',
+      'max-h-80',
+      'max-h-96',
+      'max-h-[96vh]',
+      'max-h-[92vh]',
+      'max-h-[90vh]',
+      'max-h-[85vh]'
+    );
+  });
+
+  // Retirer explicitement les contrôles non imprimables
+  clone.querySelectorAll('.no-print, .print\\:hidden').forEach((node) => {
+    node.remove();
+  });
+
+  return clone;
+}
+
+/**
+ * Fallback si l'iframe venait à être bloquée par un navigateur très restrictif.
+ */
+function fallbackPrintSingleA4Portal(
+  sourceEl: HTMLElement,
+  options: {
+    title?: string;
+    marginMm: number;
+    printableWidthMm: number;
+    printableHeightMm: number;
+    printableWidthPx: number;
+    printableHeightPx: number;
+    fitSinglePage: boolean;
+    minScale: number;
+  }
+): void {
+  const originalTitle = document.title;
+  if (options.title) {
+    document.title = options.title;
+  }
+
+  const portal = document.createElement('div');
+  portal.id = PORTAL_ID;
+  const clone = prepareCleanClone(sourceEl);
+  portal.appendChild(clone);
+  document.body.appendChild(portal);
+
+  let scale = 1;
+  if (options.fitSinglePage) {
+    portal.style.cssText = `display:block;position:fixed;left:-99999px;top:0;width:${options.printableWidthPx}px;visibility:hidden;pointer-events:none;background:#fff;`;
+    const measuredHeight = Math.max(clone.scrollHeight, clone.offsetHeight, Math.ceil(clone.getBoundingClientRect().height));
+    const ratio = measuredHeight > 0 ? (options.printableHeightPx * 0.94) / measuredHeight : 1;
+    if (ratio < 1) {
+      scale = Math.max(options.minScale, ratio);
+    }
+    portal.removeAttribute('style');
+  }
+
+  const printStyle = document.createElement('style');
+  printStyle.id = STYLE_ID;
+  printStyle.textContent = `
+    @page {
+      size: A4 portrait;
+      margin: ${options.marginMm}mm;
+    }
+    @media screen {
+      #${PORTAL_ID} { display: none !important; }
+    }
+    @media print {
+      html, body {
+        width: 100% !important;
+        height: ${options.printableHeightMm}mm !important;
+        max-height: ${options.printableHeightMm}mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#${PORTAL_ID}) {
+        display: none !important;
+      }
+      #${PORTAL_ID} {
+        display: block !important;
+        width: 100% !important;
+        max-width: ${options.printableWidthMm}mm !important;
+        max-height: ${options.printableHeightMm}mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+      }
+      #${PORTAL_ID} > .a4-single-print-content {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        ${scale < 0.999 ? `zoom: ${scale.toFixed(4)} !important;` : ''}
+      }
+    }
+  `;
+  document.head.appendChild(printStyle);
+
+  const cleanup = () => {
+    document.getElementById(PORTAL_ID)?.remove();
+    document.getElementById(STYLE_ID)?.remove();
+    if (options.title) document.title = originalTitle;
+  };
+  window.addEventListener('afterprint', cleanup, { once: true });
+
+  requestAnimationFrame(() => {
+    setTimeout(() => window.print(), 60);
+  });
+}
+
+/**
+ * Imprime un élément HTML sur EXACTEMENT 1 seule et unique page A4 via une iframe isolée.
  */
 export function printSingleA4Element(
   target: HTMLElement | string | null | undefined,
@@ -67,235 +234,282 @@ export function printSingleA4Element(
   const minScale = options.minScale ?? 0.35;
 
   const printableWidthMm = Math.max(120, 210 - marginMm * 2);
-  // 2mm de marge de sécurité sous la hauteur A4 (297mm) pour empêcher tout débordement de page
-  const printableHeightMm = Math.max(180, 297 - marginMm * 2 - 2);
+  // 4mm de marge de sécurité sous 297mm pour empêcher toute création de page 2 fantôme
+  const printableHeightMm = Math.max(180, 297 - marginMm * 2 - 4);
   const printableWidthPx = Math.round(printableWidthMm * PX_PER_MM);
   const printableHeightPx = Math.floor(printableHeightMm * PX_PER_MM);
 
-  // 1. Nettoyage complet de tout style ou portail précédent
+  // 1. Nettoyage complet des impressions précédentes
   cleanupStalePrintStyles();
 
-  // 2. Sauvegarde et mise à jour optionnelle du titre du document
-  const originalTitle = document.title;
-  if (options.title) {
-    document.title = options.title;
-  }
-
-  // 3. Création du portail d'impression unique directement sous document.body
-  const portal = document.createElement('div');
-  portal.id = PORTAL_ID;
-
-  // Clonage profond sans altérer le DOM React actif
-  const clone = sourceEl.cloneNode(true) as HTMLElement;
-  const originalInlineStyle = clone.getAttribute('style') || '';
-
-  clone.removeAttribute('id');
-  clone.classList.remove(
-    'hidden',
-    'thermal-ticket-container',
-    'max-h-screen',
-    'max-h-80',
-    'max-h-96',
-    'max-h-[92vh]',
-    'max-h-[90vh]',
-    'max-h-[85vh]',
-    'overflow-hidden',
-    'overflow-y-auto',
-    'overflow-x-auto',
-    'overflow-auto',
-    'max-w-sm',
-    'max-w-md',
-    'max-w-xs'
-  );
-  clone.classList.add('a4-single-print-content');
-
-  // Supprimer les id dupliqués à l'intérieur du clone pour éviter tout conflit CSS thermique (80mm)
-  clone.querySelectorAll('[id]').forEach((node) => {
-    node.removeAttribute('id');
-  });
-
-  // Retirer les classes de limitation de hauteur / scroll sur les enfants clonés
-  clone.querySelectorAll('.overflow-y-auto, .overflow-auto, .overflow-hidden').forEach((node) => {
-    node.classList.remove('overflow-y-auto', 'overflow-auto', 'overflow-hidden', 'max-h-80', 'max-h-96', 'max-h-[92vh]', 'max-h-[90vh]');
-  });
-
-  // Retirer explicitement les contrôles non imprimables du clone
-  clone.querySelectorAll('.no-print, .print\\:hidden').forEach((node) => {
-    node.remove();
-  });
-
-  portal.appendChild(clone);
-  document.body.appendChild(portal);
-
-  // 4. Mesure de la hauteur réelle à largeur A4 imprimable pour ajustement strict sur 1 seule page
-  let scale = 1;
-  if (fitSinglePage) {
-    portal.style.cssText = [
-      'display: block',
+  try {
+    // 2. Création d'une iframe vierge dimensionnée à la largeur exacte d'une page A4 imprimable
+    const frame = document.createElement('iframe');
+    frame.id = FRAME_ID;
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = [
       'position: fixed',
-      'left: -99999px',
+      'left: -10000px',
       'top: 0',
       `width: ${printableWidthPx}px`,
-      'height: auto',
-      'max-height: none',
-      'visibility: hidden',
+      'height: 10px',
+      'border: 0',
+      'margin: 0',
+      'padding: 0',
+      'opacity: 0',
       'pointer-events: none',
-      'background: #ffffff',
-      'overflow: visible'
+      'z-index: -9999',
+      'background: #ffffff'
     ].join(';');
+    document.body.appendChild(frame);
 
-    clone.style.cssText = `${originalInlineStyle};display:block;width:100%;max-width:100%;height:auto;max-height:none;margin:0;padding:0;box-shadow:none;border:none;border-radius:0;overflow:visible;`;
-
-    const measuredHeight = Math.max(
-      clone.scrollHeight,
-      clone.offsetHeight,
-      Math.ceil(clone.getBoundingClientRect().height),
-      portal.scrollHeight
-    );
-
-    const measuredWidth = Math.max(
-      clone.scrollWidth,
-      printableWidthPx
-    );
-
-    // Prendre le facteur le plus restrictif entre hauteur et largeur, avec tampon de 6% pour la différence écran/impression
-    const heightRatio = measuredHeight > 0 ? (printableHeightPx * 0.94) / measuredHeight : 1;
-    const widthRatio = measuredWidth > printableWidthPx ? (printableWidthPx * 0.98) / measuredWidth : 1;
-    const rawRatio = Math.min(heightRatio, widthRatio, 1);
-
-    if (rawRatio < 1) {
-      scale = Math.max(minScale, rawRatio);
+    const frameWin = frame.contentWindow;
+    const frameDoc = frameWin?.document;
+    if (!frameWin || !frameDoc) {
+      frame.remove();
+      fallbackPrintSingleA4Portal(sourceEl, {
+        title: options.title,
+        marginMm,
+        printableWidthMm,
+        printableHeightMm,
+        printableWidthPx,
+        printableHeightPx,
+        fitSinglePage,
+        minScale
+      });
+      return true;
     }
 
-    // Restaure les styles propres du clone et retire les styles de mesure du portail
-    portal.removeAttribute('style');
-    if (originalInlineStyle) {
-      clone.setAttribute('style', originalInlineStyle);
-    } else {
-      clone.removeAttribute('style');
-    }
-  }
+    const docTitle = (options.title || document.title || 'Document_A4').replace(/[<>"']/g, '');
 
-  // 5. Injection de la feuille d'impression isolée A4 (sans `!important` invalide dans `@page`)
-  const printStyle = document.createElement('style');
-  printStyle.id = STYLE_ID;
-  printStyle.textContent = `
-    @page {
-      size: A4 portrait;
-      margin: ${marginMm}mm;
-    }
+    frameDoc.open();
+    frameDoc.write(`<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <base href="${window.location.href}" />
+    <title>${docTitle}</title>
+  </head>
+  <body>
+    <div class="a4-single-sheet"></div>
+  </body>
+</html>`);
+    frameDoc.close();
 
-    @media screen {
-      #${PORTAL_ID} {
-        display: none !important;
+    // 3. Copie propre des styles de l'application (en retirant tout @page et tout style d'impression dynamique)
+    const excludedIds = new Set(STALE_STYLE_IDS);
+    const pendingStyles: Promise<void>[] = [];
+
+    document.querySelectorAll('link[rel="stylesheet"], style').forEach((node) => {
+      if (node.id && excludedIds.has(node.id)) return;
+
+      if (node.tagName === 'LINK') {
+        const link = node as HTMLLinkElement;
+        if (!link.href) return;
+        const clonedLink = frameDoc.createElement('link');
+        clonedLink.rel = 'stylesheet';
+        clonedLink.href = link.href;
+        if (link.crossOrigin) clonedLink.crossOrigin = link.crossOrigin;
+
+        const loaded = new Promise<void>((resolve) => {
+          clonedLink.onload = () => resolve();
+          clonedLink.onerror = () => resolve();
+        });
+        pendingStyles.push(loaded);
+        frameDoc.head.appendChild(clonedLink);
+      } else if (node.tagName === 'STYLE') {
+        const rawCss = node.textContent || '';
+        const cleanedCss = stripAtPageRules(rawCss);
+        if (!cleanedCss.trim()) return;
+        const clonedStyle = frameDoc.createElement('style');
+        clonedStyle.textContent = cleanedCss;
+        frameDoc.head.appendChild(clonedStyle);
       }
-    }
+    });
 
-    @media print {
-      html {
-        width: 100% !important;
-        height: ${printableHeightMm}mm !important;
-        max-height: ${printableHeightMm}mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-        background: #ffffff !important;
+    // 4. Styles de base A4 injectés dans l'iframe AVANT la mesure
+    const baseStyle = frameDoc.createElement('style');
+    baseStyle.id = 'a4-frame-base-style';
+    baseStyle.textContent = `
+      @page {
+        size: A4 portrait;
+        margin: ${marginMm}mm;
       }
-
-      body {
+      *, *::before, *::after {
+        box-sizing: border-box !important;
+      }
+      html, body {
         width: 100% !important;
-        height: ${printableHeightMm}mm !important;
-        max-height: ${printableHeightMm}mm !important;
+        height: auto !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
         color: #111111 !important;
-        overflow: hidden !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-
-      /* Masquer totalement le reste de l'application */
-      body > *:not(#${PORTAL_ID}) {
-        display: none !important;
-        height: 0 !important;
-        max-height: 0 !important;
-        overflow: hidden !important;
-      }
-
-      /* Conteneur strictement verrouillé à 1 seule page A4 */
-      #${PORTAL_ID} {
+      .a4-single-sheet {
         display: block !important;
-        position: relative !important;
         width: 100% !important;
         max-width: ${printableWidthMm}mm !important;
-        height: auto !important;
-        max-height: ${printableHeightMm}mm !important;
         margin: 0 auto !important;
         padding: 0 !important;
         background: #ffffff !important;
-        color: #111111 !important;
-        box-shadow: none !important;
-        border: none !important;
-        overflow: hidden !important;
-        page-break-before: avoid !important;
-        break-before: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+        overflow: visible !important;
       }
-
-      #${PORTAL_ID} > .a4-single-print-content {
+      .a4-single-print-content {
         display: block !important;
-        position: relative !important;
+        position: static !important;
         width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
         max-height: none !important;
-        margin: 0 auto !important;
+        margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
         overflow: visible !important;
-        ${scale < 0.999 ? `zoom: ${scale.toFixed(4)} !important;` : ''}
       }
-
-      #${PORTAL_ID} * {
-        box-sizing: border-box !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      #${PORTAL_ID} .no-print,
-      #${PORTAL_ID} .print\\:hidden {
+      .no-print, .print\\:hidden {
         display: none !important;
       }
-    }
-  `;
-  document.head.appendChild(printStyle);
+    `;
+    frameDoc.head.appendChild(baseStyle);
 
-  // 6. Nettoyage automatique à la fermeture de l'aperçu d'impression
-  const cleanup = () => {
-    const p = document.getElementById(PORTAL_ID);
-    if (p) p.remove();
-    const s = document.getElementById(STYLE_ID);
-    if (s) s.remove();
-    if (options.title) {
-      document.title = originalTitle;
-    }
-  };
-  window.addEventListener('afterprint', cleanup, { once: true });
+    // 5. Insertion du SEUL document cloné dans l'iframe (aucun Back-Office présent !)
+    const sheet = frameDoc.querySelector('.a4-single-sheet') as HTMLElement;
+    const clone = prepareCleanClone(sourceEl);
+    sheet.appendChild(clone);
 
-  // 7. Lancement de l'aperçu d'impression après peinture du style
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      window.print();
-    }, 80);
-  });
+    // 6. Attendre feuilles de style et images (avec garde-fou de 700ms max)
+    const imagePromises: Promise<void>[] = [];
+    clone.querySelectorAll('img').forEach((img) => {
+      if (!img.complete) {
+        imagePromises.push(
+          new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+          })
+        );
+      }
+    });
 
-  return true;
+    const waitAssets = Promise.race([
+      Promise.all([...pendingStyles, ...imagePromises]).then(() => undefined),
+      new Promise<void>((resolve) => setTimeout(resolve, 700))
+    ]);
+
+    waitAssets.then(() => {
+      // Double RAF pour laisser le moteur de rendu calculer la géométrie finale exacte
+      frameWin.requestAnimationFrame(() => {
+        frameWin.requestAnimationFrame(() => {
+          // 7. Mesure précise de la hauteur/largeur réelles dans l'iframe à taille A4
+          let scale = 1;
+          if (fitSinglePage) {
+            const measuredHeight = Math.max(
+              clone.scrollHeight,
+              clone.offsetHeight,
+              Math.ceil(clone.getBoundingClientRect().height),
+              sheet.scrollHeight
+            );
+            const measuredWidth = Math.max(clone.scrollWidth, printableWidthPx);
+
+            // Tampon de 6% sous la hauteur imprimable pour éviter tout débordement lié aux métriques d'impression
+            const heightRatio = measuredHeight > 0 ? (printableHeightPx * 0.94) / measuredHeight : 1;
+            const widthRatio = measuredWidth > printableWidthPx ? (printableWidthPx * 0.98) / measuredWidth : 1;
+            const rawRatio = Math.min(heightRatio, widthRatio, 1);
+
+            if (rawRatio < 1) {
+              scale = Math.max(minScale, rawRatio);
+            }
+          }
+
+          // 8. Verrouillage final strict sur 1 seule et unique page A4
+          const lockStyle = frameDoc.createElement('style');
+          lockStyle.textContent = `
+            @page {
+              size: A4 portrait;
+              margin: ${marginMm}mm;
+            }
+            @media print {
+              html, body {
+                width: 100% !important;
+                height: ${printableHeightMm}mm !important;
+                max-height: ${printableHeightMm}mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+              }
+              .a4-single-sheet {
+                width: 100% !important;
+                max-width: ${printableWidthMm}mm !important;
+                height: auto !important;
+                max-height: ${printableHeightMm}mm !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+              }
+              .a4-single-print-content {
+                ${scale < 0.999 ? `zoom: ${scale.toFixed(4)} !important;` : ''}
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+            }
+          `;
+          frameDoc.head.appendChild(lockStyle);
+
+          // Ajuster le titre du document parent brièvement pour le nom de fichier PDF
+          const originalTitle = document.title;
+          if (options.title) {
+            document.title = options.title;
+          }
+
+          const cleanup = () => {
+            if (options.title) document.title = originalTitle;
+            frame.remove();
+          };
+          frameWin.addEventListener('afterprint', cleanup, { once: true });
+
+          try {
+            frameWin.focus();
+            frameWin.print();
+          } catch {
+            cleanup();
+            fallbackPrintSingleA4Portal(sourceEl, {
+              title: options.title,
+              marginMm,
+              printableWidthMm,
+              printableHeightMm,
+              printableWidthPx,
+              printableHeightPx,
+              fitSinglePage,
+              minScale
+            });
+          }
+        });
+      });
+    });
+
+    return true;
+  } catch {
+    fallbackPrintSingleA4Portal(sourceEl, {
+      title: options.title,
+      marginMm,
+      printableWidthMm,
+      printableHeightMm,
+      printableWidthPx,
+      printableHeightPx,
+      fitSinglePage,
+      minScale
+    });
+    return true;
+  }
 }

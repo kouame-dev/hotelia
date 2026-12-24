@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   X,
   Printer,
@@ -84,6 +84,18 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
       setTimeout(() => setPrintSuccessAlert(false), 4000);
     }
   };
+
+  // Intercepter Ctrl+P / Cmd+P pour imprimer uniquement ce reçu (1 seule page A4 ou ticket 80mm)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        handlePrint();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-xs font-sans overflow-y-auto">
