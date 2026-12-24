@@ -100,14 +100,46 @@ textarea:focus {
   padding: 4mm;
   font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700 !important;
   line-height: 1.42;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   color: #000000;
   background-color: #ffffff;
   text-align: left;
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: none;
+}
+
+.thermal-ticket-container *,
+#thermal-ticket-content *,
+#pos-thermal-ticket-screen *,
+#restaurant-ticket-preview-box *,
+#partial-payments-thermal * {
+  font-weight: 700 !important;
+}
+
+.thermal-ticket-container strong,
+.thermal-ticket-container b,
+.thermal-ticket-container .font-bold,
+.thermal-ticket-container .font-extrabold,
+.thermal-ticket-container .font-black,
+#thermal-ticket-content strong,
+#thermal-ticket-content b,
+#thermal-ticket-content .font-bold,
+#thermal-ticket-content .font-extrabold,
+#pos-thermal-ticket-screen strong,
+#pos-thermal-ticket-screen b,
+#pos-thermal-ticket-screen .font-bold,
+#pos-thermal-ticket-screen .font-extrabold,
+#restaurant-ticket-preview-box strong,
+#restaurant-ticket-preview-box b,
+#restaurant-ticket-preview-box .font-bold,
+#restaurant-ticket-preview-box .font-extrabold,
+#partial-payments-thermal strong,
+#partial-payments-thermal b,
+#partial-payments-thermal .font-bold,
+#partial-payments-thermal .font-extrabold {
+  font-weight: 800 !important;
 }
 
 .thermal-ticket-container .font-mono,
@@ -122,21 +154,34 @@ textarea:focus {
 #partial-payments-thermal .font-serif {
   font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
   font-variant-numeric: tabular-nums;
+  font-weight: 700 !important;
 }
 
 @media print {
+  body.printing-thermal,
+  body.printing-thermal * {
+    font-weight: 700 !important;
+  }
+
   body.printing-thermal {
     width: 80mm !important;
     margin: 0 auto !important;
     padding: 3mm 4mm !important;
     font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
     font-size: 14px !important;
-    font-weight: 500 !important;
+    font-weight: 700 !important;
     line-height: 1.42 !important;
     font-variant-numeric: tabular-nums !important;
     color: #000000 !important;
     background: #ffffff !important;
     text-align: left !important;
+  }
+
+  body.printing-thermal strong,
+  body.printing-thermal b,
+  body.printing-thermal .font-bold,
+  body.printing-thermal .font-extrabold {
+    font-weight: 800 !important;
   }
 }
 

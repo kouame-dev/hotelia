@@ -1047,7 +1047,7 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
                   fontFamily: "'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif",
                   fontVariantNumeric: 'tabular-nums',
                   fontSize: (thermalPrinterConfig.largeurPapier === '58mm' || thermalPrinterConfig.width === '58mm') ? '12px' : '14px',
-                  fontWeight: 500,
+                  fontWeight: 700,
                   lineHeight: 1.4,
                   textAlign: 'left',
                   color: '#000000',
@@ -1059,15 +1059,15 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
                   <div style={{ fontWeight: 800, fontSize: '15px', textTransform: 'uppercase' }}>
                     {thermalPrinterConfig.enteteHaut || 'HÔTEL REFUGE BANANERAIE DE BONGOUANOU'}
                   </div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 500 }}>{thermalPrinterConfig.adresseHotel || "Bongouanou, Côte d'Ivoire"}</div>
-                  <div style={{ fontSize: '12.5px', fontWeight: 600 }}>Tél: {thermalPrinterConfig.telephoneHotel || '+225 07 00 00 00'}</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700 }}>{thermalPrinterConfig.adresseHotel || "Bongouanou, Côte d'Ivoire"}</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700 }}>Tél: {thermalPrinterConfig.telephoneHotel || '+225 07 00 00 00'}</div>
                   <div style={{ marginTop: '6px', fontWeight: 800, fontSize: '13.5px', borderTop: '1.5px solid #000', borderBottom: '1.5px solid #000', padding: '4px 0' }}>
                     TICKET POINT DE VENTE #{sale.numeroTicket}
                   </div>
-                  <div style={{ fontSize: '12.5px', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, marginTop: '4px' }}>
                     Date: {sale.date} à {sale.heure}
                   </div>
-                  <div style={{ fontSize: '12.5px' }}>Caisse: {sale.serveurNom}</div>
+                  <div style={{ fontSize: '12.5px', fontWeight: 700 }}>Caisse: {sale.serveurNom}</div>
                   <div style={{ fontSize: '13.5px', fontWeight: 800, marginTop: '4px' }}>
                     Client: {sale.clientNom} {sale.chambreNumero ? `(Chambre ${sale.chambreNumero})` : ''}
                   </div>
@@ -1080,10 +1080,10 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
                     <span>TOTAL</span>
                   </div>
                   {sale.items.map((it, idx) => (
-                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', lineHeight: 1.35, fontSize: '13.5px' }}>
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', lineHeight: 1.35, fontSize: '13.5px', fontWeight: 700 }}>
                       <div style={{ paddingRight: '6px', wordBreak: 'break-word' }}>
-                        <span style={{ fontWeight: 800 }}>{it.quantite}x</span> <span style={{ fontWeight: 600 }}>{it.nom}</span>
-                        <div style={{ fontSize: '12px', color: '#000' }}>PU: {formatPrice(it.prixUnitaire)}</div>
+                        <span style={{ fontWeight: 800 }}>{it.quantite}x</span> <span style={{ fontWeight: 700 }}>{it.nom}</span>
+                        <div style={{ fontSize: '12px', fontWeight: 700, color: '#000' }}>PU: {formatPrice(it.prixUnitaire)}</div>
                       </div>
                       <div style={{ fontWeight: 800, whiteSpace: 'nowrap', textAlign: 'right' }}>
                         {formatPrice(it.totalLigne)}
@@ -1093,13 +1093,13 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
                 </div>
 
                 {/* Totaux & Paiements */}
-                <div className="total-section" style={{ borderBottom: '1.5px dashed #000', paddingBottom: '8px', marginBottom: '8px', fontSize: '13.5px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                <div className="total-section" style={{ borderBottom: '1.5px dashed #000', paddingBottom: '8px', marginBottom: '8px', fontSize: '13.5px', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                     <span>Total Brut :</span>
                     <span>{formatPrice(sale.totalPartiel)}</span>
                   </div>
                   {sale.remise > 0 && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
                       <span>Remise :</span>
                       <span>-{formatPrice(sale.remise)}</span>
                     </div>
@@ -1108,11 +1108,11 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
                     <span>NET À PAYER :</span>
                     <span>{formatPrice(sale.totalGlobal)}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginTop: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700, marginTop: '6px' }}>
                     <span>Règlement :</span>
                     <span style={{ fontWeight: 800, textTransform: 'uppercase' }}>{sale.modePaiement}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
                     <span>Montant Perçu :</span>
                     <span style={{ fontWeight: 800 }}>{formatPrice(sale.montantEncaisse)}</span>
                   </div>
@@ -1131,9 +1131,9 @@ export const PosInvoiceModal: React.FC<PosInvoiceModalProps> = ({
                 </div>
 
                 {/* Pied de ticket */}
-                <div className="ticket-footer center" style={{ textAlign: 'center', fontSize: '12.5px', marginTop: '8px' }}>
-                  <div style={{ fontWeight: 700 }}>{thermalPrinterConfig.messageBas || 'Merci pour votre visite !'}</div>
-                  <div style={{ fontWeight: 600 }}>Hôtel Refuge de bongouanou</div>
+                <div className="ticket-footer center" style={{ textAlign: 'center', fontSize: '12.5px', fontWeight: 700, marginTop: '8px' }}>
+                  <div style={{ fontWeight: 800 }}>{thermalPrinterConfig.messageBas || 'Merci pour votre visite !'}</div>
+                  <div style={{ fontWeight: 700 }}>Hôtel Refuge de bongouanou</div>
                 </div>
               </div>
             ) : (

@@ -82,9 +82,9 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     padding: 3mm 0 6mm 0 !important;
     font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
     font-size: ${baseFontSize} !important;
-    font-weight: 500 !important;
+    font-weight: 700 !important;
     line-height: 1.42 !important;
-    letter-spacing: 0.01em !important;
+    letter-spacing: 0.015em !important;
     font-variant-numeric: tabular-nums !important;
     text-align: center !important;
     background: #ffffff !important;
@@ -101,6 +101,7 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
+    font-weight: 700 !important;
     text-align: center !important;
   }
 
@@ -123,18 +124,23 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     color: #000000 !important;
     font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
     font-size: ${baseFontSize} !important;
+    font-weight: 700 !important;
     line-height: 1.42 !important;
     overflow: visible !important;
     max-height: none !important;
   }
 
-  /* Forcer une police nette et noire sur TOUS les éléments (écrase Times New Roman global et gris pâles) */
+  /* Forcer une police nette, grasse (700) et noire sur TOUS les éléments (écrase Times New Roman global et gris pâles) */
   .ticket-container *,
   .ticket-container .font-mono,
   .ticket-container .font-serif,
-  .ticket-container .font-sans {
+  .ticket-container .font-sans,
+  .ticket-container .font-normal,
+  .ticket-container .font-medium,
+  .ticket-container .font-semibold {
     font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
     font-variant-numeric: tabular-nums !important;
+    font-weight: 700 !important;
     color: #000000 !important;
     border-color: #000000 !important;
     text-shadow: none !important;
@@ -165,14 +171,18 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     line-height: 1.25 !important;
   }
 
-  /* Poids renforcés pour un rendu thermique sombre et net (sans lettres fines cassées) */
+  /* Poids extra-gras (800) sur les titres, totaux et mentions importantes pour un rendu thermique parfaitement visible */
   .ticket-container .font-bold,
-  .ticket-container strong {
+  .ticket-container .font-extrabold,
+  .ticket-container .font-black,
+  .ticket-container strong,
+  .ticket-container b,
+  .ticket-container h1,
+  .ticket-container h2,
+  .ticket-container h3,
+  .ticket-container .ticket-header *,
+  .ticket-container .total-section * {
     font-weight: 800 !important;
-  }
-  .ticket-container .font-semibold,
-  .ticket-container .font-medium {
-    font-weight: 600 !important;
   }
 
   /* Centrage du ticket et de ses sections principales */
@@ -461,7 +471,7 @@ export function fallbackPrintDirect(content: HTMLElement | string, rollWidth: '8
         padding: 3mm 0 6mm 0 !important;
         font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
         font-size: ${baseFontSize} !important;
-        font-weight: 500 !important;
+        font-weight: 700 !important;
         line-height: 1.42 !important;
         color: #000000 !important;
         background: #ffffff !important;
@@ -475,17 +485,21 @@ export function fallbackPrintDirect(content: HTMLElement | string, rollWidth: '8
         max-width: ${contentWidth} !important;
         margin: 0 auto !important;
         padding: 0 !important;
+        font-weight: 700 !important;
       }
 
       #${containerId} * {
         font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
         font-variant-numeric: tabular-nums !important;
+        font-weight: 700 !important;
         color: #000000 !important;
         border-color: #000000 !important;
       }
 
       #${containerId} .font-bold,
-      #${containerId} strong {
+      #${containerId} .font-extrabold,
+      #${containerId} strong,
+      #${containerId} b {
         font-weight: 800 !important;
       }
 
@@ -561,7 +575,8 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
     y += 4.6;
   });
 
-  doc.setFont('helvetica', 'normal');
+  // Utiliser 'bold' sur tout le ticket PDF thermique pour une impression nette sur rouleau 80mm
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(smallSize);
   doc.text(data.subtitle || 'RESTAURANT & BAR LOUNGE', centerX, y, { align: 'center' });
   y += 4;
@@ -586,7 +601,7 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
   doc.text(data.ticketTitle || 'TICKET POINT DE VENTE', centerX, y, { align: 'center' });
   y += 5;
 
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(bodySize);
 
   if (data.ticketNumber) {
@@ -615,7 +630,6 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
       doc.text(line, marginX, y);
       y += 4.3;
     });
-    doc.setFont('helvetica', 'normal');
   }
 
   // 3. Tableau des Articles
@@ -637,7 +651,7 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
     doc.text(`${it.total.toLocaleString('fr-FR')} FCFA`, rightX, y, { align: 'right' });
     y += 3.8;
 
-    doc.setFont('helvetica', 'normal');
+    doc.setFont('helvetica', 'bold');
     doc.setFontSize(smallSize);
     doc.text(`PU: ${it.unitPrice.toLocaleString('fr-FR')} FCFA`, marginX + 2, y);
     y += 4.6;
@@ -649,7 +663,7 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
   doc.setLineDashPattern([], 0);
   y += 4.5;
 
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(bodySize);
 
   if (data.subtotal !== undefined) {
@@ -662,7 +676,6 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
     doc.setFont('helvetica', 'bold');
     doc.text('Remise Accordée :', marginX, y);
     doc.text(`-${data.discount.toLocaleString('fr-FR')} FCFA`, rightX, y, { align: 'right' });
-    doc.setFont('helvetica', 'normal');
     y += 4.5;
   }
 
@@ -670,7 +683,6 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
     doc.setFont('helvetica', 'bold');
     doc.text('Acompte Déduit :', marginX, y);
     doc.text(`-${data.depositDeducted.toLocaleString('fr-FR')} FCFA`, rightX, y, { align: 'right' });
-    doc.setFont('helvetica', 'normal');
     y += 4.5;
   }
 
@@ -690,7 +702,7 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
   y += 5.8;
 
   // 5. Règlements
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(bodySize);
   if (data.paymentMethod) {
     doc.text(`Règlement : ${data.paymentMethod}`, marginX, y);
@@ -703,13 +715,11 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
   if (data.changeReturned && data.changeReturned > 0) {
     doc.setFont('helvetica', 'bold');
     doc.text(`Monnaie Rendue : ${data.changeReturned.toLocaleString('fr-FR')} FCFA`, marginX, y);
-    doc.setFont('helvetica', 'normal');
     y += 4.2;
   }
   if (data.remainingDue && data.remainingDue > 0) {
     doc.setFont('helvetica', 'bold');
     doc.text(`Solde Restant Dû : ${data.remainingDue.toLocaleString('fr-FR')} FCFA`, marginX, y);
-    doc.setFont('helvetica', 'normal');
     y += 4.2;
   }
 
@@ -730,7 +740,7 @@ export function downloadThermalReceiptPdf(data: ThermalReceiptData, filename?: s
     doc.text(line, centerX, y, { align: 'center' });
     y += 4;
   });
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('helvetica', 'bold');
   doc.text('Hôtel Refuge de bongouanou', centerX, y, { align: 'center' });
 
   const finalName = filename || `Ticket_${data.ticketNumber || 'Caisse'}_80mm.pdf`;

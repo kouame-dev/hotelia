@@ -253,7 +253,7 @@ export const GlobalInvoiceView: React.FC = () => {
               padding: 3mm 0;
               font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif;
               font-size: 14px;
-              font-weight: 500;
+              font-weight: 700 !important;
               line-height: 1.42;
               color: #000000;
               text-align: center;
@@ -274,6 +274,7 @@ export const GlobalInvoiceView: React.FC = () => {
             }
             #printable-global-invoice, #printable-global-invoice * {
               visibility: visible !important;
+              font-weight: 700 !important;
             }
             #printable-global-invoice {
               display: block !important;
@@ -287,7 +288,7 @@ export const GlobalInvoiceView: React.FC = () => {
               font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
               font-variant-numeric: tabular-nums !important;
               font-size: 14px !important;
-              font-weight: 500 !important;
+              font-weight: 700 !important;
               box-shadow: none !important;
               border: none !important;
             }
