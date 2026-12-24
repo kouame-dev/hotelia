@@ -87,6 +87,23 @@ export const ClientPartialPaymentsModal: React.FC<ClientPartialPaymentsModalProp
     return `${amount.toLocaleString('fr-FR')} ${settings?.currency || 'FCFA'}`;
   };
 
+  // Intercepter Ctrl+P / Cmd+P quand la fenêtre des acomptes est ouverte (1 seule page A4 stricte)
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        printSingleA4Element('partial-payments-a4', {
+          title: `Releve_Paiements_${selectedReservation?.clientNom || 'Client'}`,
+          marginMm: 8,
+          fitSinglePage: true
+        });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, selectedReservation?.clientNom]);
+
   if (!isOpen) return null;
 
   // Filtrage des dossiers clients
@@ -175,79 +192,12 @@ export const ClientPartialPaymentsModal: React.FC<ClientPartialPaymentsModalProp
     }
   };
 
-  // Impression Thermique (Ticket 80mm de l'état des paiements)
+  // Impression Thermique (Ticket 80mm unique de l'état des paiements)
   const handlePrintThermal = () => {
     const el = document.getElementById('partial-payments-thermal');
     if (el) {
       printThermalTicket(el, '80mm', `Recu_Paiements_${selectedReservation?.clientNom || 'Client'}`);
-      return;
     }
-
-    const existingStyle = document.getElementById('dynamic-partial-pay-style');
-    if (existingStyle) existingStyle.remove();
-
-    const printStyle = document.createElement('style');
-    printStyle.id = 'dynamic-partial-pay-style';
-
-    printStyle.innerHTML = `
-      @media print {
-        @page {
-          margin: 0;
-          size: 80mm auto; /* Définit la largeur du papier à 80mm */
-        }
-
-        body {
-          width: 80mm;
-          margin: 0 auto;
-          padding: 3mm 0;
-          font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif;
-          font-size: 14px;
-          font-weight: 700 !important;
-          line-height: 1.42;
-          color: #000000;
-          text-align: center;
-        }
-
-        /* Classes pour centrer spécifiquement des éléments */
-        .center {
-          text-align: center;
-        }
-
-        .ticket-header, 
-        .ticket-footer, 
-        .total-section {
-          text-align: center;
-        }
-
-        body * {
-          visibility: hidden;
-        }
-        #partial-payments-thermal, #partial-payments-thermal * {
-          visibility: visible;
-          font-weight: 700 !important;
-        }
-        #partial-payments-thermal {
-          display: block !important;
-          position: static !important;
-          width: 72mm !important;
-          max-width: 72mm !important;
-          margin: 0 auto !important;
-          padding: 2mm 0 !important;
-          background: #fff !important;
-          color: #000 !important;
-          font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
-          font-variant-numeric: tabular-nums !important;
-          font-size: 14px !important;
-          font-weight: 700 !important;
-          box-shadow: none !important;
-          border: none !important;
-        }
-      }
-    `;
-
-    document.head.appendChild(printStyle);
-    window.addEventListener('afterprint', () => printStyle.remove(), { once: true });
-    window.print();
   };
 
   // Impression Format A4 (1 seule copie stricte)

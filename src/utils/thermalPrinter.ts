@@ -70,6 +70,8 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
 
   html {
     width: ${paperWidth} !important;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 auto !important;
     padding: 0 !important;
     background: #ffffff !important;
@@ -78,8 +80,10 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
   body {
     width: ${paperWidth} !important;
     max-width: ${paperWidth} !important;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 auto !important;
-    padding: 3mm 0 6mm 0 !important;
+    padding: 3mm 0 4mm 0 !important;
     font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
     font-size: ${baseFontSize} !important;
     font-weight: 700 !important;
@@ -89,12 +93,15 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     text-align: center !important;
     background: #ffffff !important;
     color: #000000 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
   /* Conteneur centré avec marges latérales symétriques sur 80mm / 58mm */
   .ticket-container {
+    display: block !important;
     width: ${contentWidth} !important;
     max-width: ${contentWidth} !important;
     margin: 0 auto !important;
@@ -103,6 +110,10 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     color: #000000 !important;
     font-weight: 700 !important;
     text-align: center !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   /* Neutraliser toute largeur fixe d'aperçu écran (ex: width: 360px) qui déborde sur 80mm */
@@ -112,6 +123,7 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
   #restaurant-ticket-preview-box,
   #partial-payments-thermal,
   .thermal-ticket-container {
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
@@ -128,6 +140,10 @@ const buildThermalCss = (rollWidth: '80mm' | '58mm' = '80mm') => {
     line-height: 1.42 !important;
     overflow: visible !important;
     max-height: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   /* Forcer une police nette, grasse (700) et noire sur TOUS les éléments (écrase Times New Roman global et gris pâles) */
@@ -279,14 +295,21 @@ function stripHostAtPageRules(cssText: string): string {
   return cssText.replace(/@page\b[^{]*\{[^}]*\}/gi, '');
 }
 
+let lastThermalPrintAt = 0;
+
 /**
  * Lance l'impression isolée via une iframe dédiée avec police agrandie, contraste pur et centrage 80mm/58mm
+ * Garantie 1 seule et unique copie / page dans Chrome.
  */
 export function printThermalTicket(
   content: HTMLElement | string,
   rollWidth: '80mm' | '58mm' = '80mm',
   title: string = 'Ticket de Caisse'
 ) {
+  const now = Date.now();
+  if (now - lastThermalPrintAt < 600) return;
+  lastThermalPrintAt = now;
+
   const htmlContent = typeof content === 'string' ? content : content.outerHTML;
   const thermalCss = buildThermalCss(rollWidth);
 
@@ -375,14 +398,16 @@ export function printThermalTicket(
     finalThermalStyle.textContent = thermalCss;
     frameDoc.head.appendChild(finalThermalStyle);
 
-    // Retirer tout style inline `width`/`font-size` sur le nœud racine cloné (ex: `width: 360px`)
+    // Retirer tout style inline `width`/`font-size` et toute classe `hidden` sur le nœud racine cloné
     const rootNode = frameDoc.querySelector('.ticket-container > *') as HTMLElement | null;
     if (rootNode) {
+      rootNode.classList.remove('hidden', 'overflow-y-auto', 'overflow-auto', 'max-h-80', 'max-h-96');
       rootNode.style.removeProperty('width');
       rootNode.style.removeProperty('max-width');
       rootNode.style.removeProperty('font-size');
       rootNode.style.removeProperty('padding');
       rootNode.style.removeProperty('margin');
+      rootNode.style.setProperty('display', 'block', 'important');
     }
 
     const cleanup = () => {
@@ -430,7 +455,10 @@ export function fallbackPrintDirect(content: HTMLElement | string, rollWidth: '8
   if (typeof content === 'string') {
     inner.innerHTML = content;
   } else {
-    inner.appendChild(content.cloneNode(true));
+    const cloned = content.cloneNode(true) as HTMLElement;
+    cloned.classList.remove('hidden', 'overflow-y-auto', 'overflow-auto', 'max-h-80', 'max-h-96');
+    cloned.style.setProperty('display', 'block', 'important');
+    inner.appendChild(cloned);
   }
   container.appendChild(inner);
   document.body.appendChild(container);

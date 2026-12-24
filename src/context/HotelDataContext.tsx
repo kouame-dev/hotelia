@@ -395,7 +395,8 @@ interface HotelDataContextType {
     modePaiement: PaymentMethod | 'Note sur Chambre',
     chambreNumero?: string,
     montantVerse?: number,
-    monnaieRendue?: number
+    monnaieRendue?: number,
+    reservationId?: string
   ) => void;
   deleteRestaurantOrder: (id: string) => void;
 
@@ -4327,10 +4328,16 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const clientPhone = targetRes ? targetRes.clientTelephone : '';
     const clientEmail = targetRes ? targetRes.clientEmail : '';
 
+    // Normalisation de numéro de chambre ("Ch. 102" === "102") pour une jointure fiable
+    const normalizeRoomKey = (room?: string) =>
+      (room || '').replace(/^ch\.?\s*/i, '').replace(/\s+/g, '').trim().toLowerCase();
+    const targetRoomKey = normalizeRoomKey(targetRoomNumber);
+    const targetClientKey = (targetRes?.clientNom || '').trim().toLowerCase();
+
     // 2. Récupérer les services commandés pour cette réservation ou chambre
     const linkedServices = serviceOrders.filter((ord) => {
       if (targetRes && ord.reservationId === targetRes.id) return true;
-      if (targetRoomNumber && ord.chambreNumero === targetRoomNumber) return true;
+      if (targetRoomKey && normalizeRoomKey(ord.chambreNumero) === targetRoomKey) return true;
       return false;
     });
 
@@ -4348,11 +4355,11 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     // 3. Récupérer les consommations POS (nourriture, boissons, services)
     const linkedPosSales = posSales.filter((sale) => {
       if (targetRes && sale.reservationId === targetRes.id) return true;
-      if (targetRoomNumber && sale.chambreNumero === targetRoomNumber) return true;
+      if (targetRoomKey && normalizeRoomKey(sale.chambreNumero) === targetRoomKey) return true;
       return false;
     });
 
-    const flatPosLines = linkedPosSales.flatMap((sale) =>
+    const flatPosSaleLines = linkedPosSales.flatMap((sale) =>
       sale.items.map((it) => ({
         id: `${sale.id}-${it.productId}`,
         date: sale.date,
@@ -4364,16 +4371,74 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }))
     );
 
+    // 3b. JOINTURE INTERNE des additions POS / Restaurant (restaurantOrders) liées à la réservation ou à la chambre
+    const linkedRestaurantOrders = restaurantOrders.filter((ord) => {
+      if (ord.statutAddition === 'annulee' || ord.statut === 'annule') return false;
+      // Jointure exacte par clé étrangère reservationId
+      if (targetRes && ord.reservationId && ord.reservationId === targetRes.id) return true;
+      // Jointure par numéro de chambre normalisé si pas de reservationId contradictoire
+      if (
+        targetRoomKey &&
+        normalizeRoomKey(ord.chambreNumero) === targetRoomKey &&
+        (!ord.reservationId || !targetRes || ord.reservationId === targetRes.id)
+      ) {
+        return true;
+      }
+      // Jointure de secours par nom client exact pendant la période de séjour si aucun reservationId/chambre n'est fourni
+      if (
+        targetRes &&
+        !ord.reservationId &&
+        !normalizeRoomKey(ord.chambreNumero) &&
+        targetClientKey &&
+        (ord.clientNom || '').trim().toLowerCase() === targetClientKey
+      ) {
+        const orderDate = ord.date || ord.dateCommande || '';
+        if (orderDate && orderDate >= targetRes.dateDebut && orderDate <= targetRes.dateFin) {
+          return true;
+        }
+      }
+      return false;
+    });
+
+    const flatRestaurantPosLines = linkedRestaurantOrders.flatMap((ord) => {
+      const orderItems = ord.items || ord.articles || [];
+      return orderItems.map((it, idx) => ({
+        id: `${ord.id}-${it.menuItemId || it.id || idx}`,
+        date: ord.date || ord.dateCommande || new Date().toISOString().split('T')[0],
+        nom: `${it.nom} (Table ${ord.tableNumero || 'Salle'})`,
+        categorie: ((it.categorie as string) || 'nourriture') as any,
+        quantite: it.quantite,
+        prixUnitaire: it.prixUnitaire,
+        totalLigne: it.totalLigne || it.prixUnitaire * it.quantite
+      }));
+    });
+
+    const flatRestaurantCommandes = linkedRestaurantOrders.flatMap((ord) => {
+      const orderItems = ord.items || ord.articles || [];
+      return orderItems.map((it, idx) => ({
+        id: `${ord.id}-cmd-${it.menuItemId || it.id || idx}`,
+        date: ord.date || ord.dateCommande || new Date().toISOString().split('T')[0],
+        tableNumero: ord.tableNumero || 'Salle',
+        description: `${it.nom}${it.cuissonOuNote || it.notesCuisson ? ` (${it.cuissonOuNote || it.notesCuisson})` : ''}`,
+        quantite: it.quantite,
+        totalLigne: it.totalLigne || it.prixUnitaire * it.quantite
+      }));
+    });
+
+    const flatPosLines = [...flatPosSaleLines, ...flatRestaurantPosLines];
+
     // 4. Calculs des sous-totaux
     const sousTotalHebergement = targetRes ? targetRes.montantTotal : 0;
     const sousTotalServices = flatServiceLines.reduce((sum, item) => sum + item.totalLigne, 0);
+    const sousTotalRestaurant = flatRestaurantPosLines.reduce((sum, item) => sum + item.totalLigne, 0);
     const sousTotalPos = flatPosLines.reduce((sum, item) => sum + item.totalLigne, 0);
     const totalBrut = sousTotalHebergement + sousTotalServices + sousTotalPos;
 
-    // Remises appliquées (somme des remises services et pos)
+    // Remises appliquées (somme des remises services, POS et additions restaurant liées)
     const totalRemisesServices = linkedServices.reduce((sum, s) => sum + (s.remise || 0), 0);
     const totalRemisesPos = linkedPosSales.reduce((sum, s) => sum + (s.remise || 0), 0);
-    const remiseTotale = totalRemisesServices + totalRemisesPos;
+    const totalRemisesRest = linkedRestaurantOrders.reduce((sum, o) => sum + (o.remise || 0), 0);
+    const remiseTotale = totalRemisesServices + totalRemisesPos + totalRemisesRest;
 
     const netApresRemise = Math.max(0, totalBrut - remiseTotale);
     const tvaTaux = 0; // Taxe configurable
@@ -4390,7 +4455,15 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     const acomptesServices = linkedServices.reduce((sum, s) => sum + (s.acompteVerse || 0), 0);
     const acomptesPos = linkedPosSales.reduce((sum, s) => sum + (s.montantEncaisse || 0), 0);
-    const totalAcomptesVerses = acompteHebergement + acomptesServices + acomptesPos;
+    const acomptesRestaurant = linkedRestaurantOrders.reduce((sum, ord) => {
+      const isDeferredToRoom = ord.modePaiement === 'Note sur Chambre';
+      const isPaid = !isDeferredToRoom && (ord.statutAddition === 'payee' || ord.statutPaiement === 'paye');
+      if (isPaid) {
+        return sum + (ord.totalNet || 0);
+      }
+      return sum + (ord.acompteDeduit || ord.acompteVerse || 0);
+    }, 0);
+    const totalAcomptesVerses = acompteHebergement + acomptesServices + acomptesPos + acomptesRestaurant;
     const resteAPayer = Math.max(0, totalTTC - totalAcomptesVerses);
 
     // Historique des règlements
@@ -4429,6 +4502,25 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           mode: p.modePaiement,
           montant: p.montantEncaisse,
           reference: `Ticket POS #${p.numeroTicket}`
+        });
+      }
+    });
+    linkedRestaurantOrders.forEach((ord) => {
+      const isDeferredToRoom = ord.modePaiement === 'Note sur Chambre';
+      const isPaid = !isDeferredToRoom && (ord.statutAddition === 'payee' || ord.statutPaiement === 'paye');
+      if (isPaid && (ord.totalNet || 0) > 0) {
+        historiqueReglements.push({
+          date: ord.date || ord.dateCommande || new Date().toISOString().split('T')[0],
+          mode: (ord.modePaiement as PaymentMethod) || 'Espèces / Caisse',
+          montant: ord.totalNet,
+          reference: `Addition Table ${ord.tableNumero} (${ord.numeroCommande})`
+        });
+      } else if ((ord.acompteDeduit || ord.acompteVerse || 0) > 0) {
+        historiqueReglements.push({
+          date: ord.date || ord.dateCommande || new Date().toISOString().split('T')[0],
+          mode: (ord.modePaiement as PaymentMethod) || 'Espèces / Caisse',
+          montant: ord.acompteDeduit || ord.acompteVerse || 0,
+          reference: `Acompte Addition Table ${ord.tableNumero} (${ord.numeroCommande})`
         });
       }
     });
@@ -4471,9 +4563,11 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         : undefined,
       services: flatServiceLines,
       produitsPos: flatPosLines,
+      restaurantCommandes: flatRestaurantCommandes,
       sousTotalHebergement,
       sousTotalServices,
       sousTotalPos,
+      sousTotalRestaurant,
       totalBrut,
       remise: remiseTotale,
       tvaTaux,
@@ -4817,19 +4911,22 @@ export const HotelDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     modePaiement: PaymentMethod | 'Note sur Chambre',
     chambreNumero?: string,
     montantVerse?: number,
-    monnaieRendue?: number
+    monnaieRendue?: number,
+    reservationId?: string
   ) => {
     const order = restaurantOrders.find((o) => o.id === id);
     if (!order) return;
 
+    const isDeferredToRoom = modePaiement === 'Note sur Chambre';
     setRestaurantOrders((prev) =>
       prev.map((o) =>
         o.id === id
           ? {
               ...o,
-              statutPaiement: 'paye' as PaymentStatus,
+              statutPaiement: (isDeferredToRoom ? 'en_attente' : 'paye') as PaymentStatus,
               statutAddition: 'payee' as const,
               modePaiement,
+              reservationId: reservationId || o.reservationId,
               chambreNumero: chambreNumero || o.chambreNumero,
               montantVerse: montantVerse !== undefined ? montantVerse : o.montantVerse,
               monnaieRendue: monnaieRendue !== undefined ? monnaieRendue : o.monnaieRendue

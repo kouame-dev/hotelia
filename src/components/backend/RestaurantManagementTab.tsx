@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Utensils,
   Wine,
@@ -226,10 +226,62 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
   // Panier / Commande en cours pour la table sélectionnée
   const [cartItems, setCartItems] = useState<{ item: RestaurantMenuItem; quantite: number; notes?: string }[]>([]);
   const [cartClientNom, setCartClientNom] = useState<string>('Client Salle');
+  const [cartReservationId, setCartReservationId] = useState<string>('');
+  const [cartNoReservation, setCartNoReservation] = useState<boolean>(true);
   const [cartChambreNumero, setCartChambreNumero] = useState<string>('');
   const [cartRemisePourcentage, setCartRemisePourcentage] = useState<number>(0);
   const [cartNotes, setCartNotes] = useState<string>('');
   const [cartAcompteDeduit, setCartAcompteDeduit] = useState<number>(0);
+
+  // Liste triée des réservations récentes actives pour rattacher l'Addition Table (JOIN Facture Globale / FNE)
+  const recentClientReservations = useMemo(() => {
+    return (reservations || [])
+      .filter((r) => r.statutReservation !== 'annulee')
+      .slice()
+      .sort((a, b) => new Date(b.dateDebut || 0).getTime() - new Date(a.dateDebut || 0).getTime());
+  }, [reservations]);
+
+  const handleSelectClientReservation = (selectedValue: string) => {
+    if (selectedValue === '__no_reservation__' || !selectedValue) {
+      setCartNoReservation(true);
+      setCartReservationId('');
+      setCartChambreNumero('');
+      setSelectedRoomForBill('');
+      if (selectedValue === '__no_reservation__') {
+        setCartClientNom('');
+      }
+      return;
+    }
+
+    const matched = recentClientReservations.find((r) => r.id === selectedValue);
+    if (matched) {
+      setCartNoReservation(false);
+      setCartReservationId(matched.id);
+      setCartClientNom(matched.clientNom);
+      setCartChambreNumero(matched.chambreNumero || '');
+      setSelectedRoomForBill(matched.chambreNumero || '');
+    }
+  };
+
+  const handleClientNameChange = (value: string) => {
+    setCartClientNom(value);
+    const trimmed = value.trim().toLowerCase();
+    if (!trimmed) {
+      setCartReservationId('');
+      return;
+    }
+    const matched = recentClientReservations.find(
+      (r) => (r.clientNom || '').trim().toLowerCase() === trimmed
+    );
+    if (matched) {
+      setCartReservationId(matched.id);
+      setCartChambreNumero(matched.chambreNumero || '');
+      setSelectedRoomForBill(matched.chambreNumero || '');
+      setCartNoReservation(false);
+    } else {
+      setCartReservationId('');
+    }
+  };
 
   // Encaissement & Règlement modal
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -258,6 +310,36 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
     reference: string;
     date: string;
   } | null>(null);
+
+  // Intercepter Ctrl+P / Cmd+P lorsque le reçu d'acompte ou le ticket restaurant est ouvert (1 seule copie stricte)
+  useEffect(() => {
+    if (!receiptAcompteToPrint && !orderToPrint) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        if (receiptAcompteToPrint) {
+          printSingleA4Element('restaurant-acompte-receipt-box', {
+            title: `Recu_Acompte_${receiptAcompteToPrint.reference}`,
+            marginMm: 10,
+            fitSinglePage: true
+          });
+        } else if (orderToPrint) {
+          if (printFormat === 'thermal') {
+            const el = document.getElementById('restaurant-ticket-preview-box');
+            if (el) printThermalTicket(el, '80mm', `Ticket ${orderToPrint.numeroCommande}`);
+          } else {
+            printSingleA4Element('restaurant-ticket-preview-box', {
+              title: `Facture_Restaurant_${orderToPrint.numeroCommande}`,
+              marginMm: 10,
+              fitSinglePage: true
+            });
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [receiptAcompteToPrint, orderToPrint, printFormat]);
 
   // Vue Plan de Salle : Filtre Zone & Mode d'affichage
   const [tableZoneFilter, setTableZoneFilter] = useState<'toutes' | 'salle' | 'terrasse' | 'vip'>('toutes');
@@ -474,6 +556,7 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
     const newOrder: Omit<RestaurantOrder, 'id' | 'numeroCommande'> = {
       tableNumero: activeTable ? activeTable.numero : 'T1',
       clientNom: cartClientNom || 'Client Restaurant',
+      reservationId: cartReservationId || undefined,
       chambreNumero: cartChambreNumero || undefined,
       date: dateStr,
       heure: heureStr,
@@ -523,7 +606,10 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
     });
     setCartItems(loadedItems);
     setCartClientNom(order.clientNom);
+    setCartReservationId(order.reservationId || '');
+    setCartNoReservation(!order.reservationId);
     setCartChambreNumero(order.chambreNumero || '');
+    setSelectedRoomForBill(order.chambreNumero || '');
   };
 
   // Encaissement définitif de l'addition avec calcul strict de monnaie et acompte
@@ -552,10 +638,20 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
       const now = new Date();
       const dateStr = now.toISOString().split('T')[0];
       const heureStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const normalizedRoom = (selectedRoomForBill || cartChambreNumero || '').replace(/^ch\.?\s*/i, '').trim() || undefined;
+      const linkedResByRoom = normalizedRoom
+        ? recentClientReservations.find(
+            (r) => (r.chambreNumero || '').replace(/^ch\.?\s*/i, '').trim().toLowerCase() === normalizedRoom.toLowerCase()
+          )
+        : undefined;
+      const finalReservationId = cartReservationId || orderToClose?.reservationId || linkedResByRoom?.id || undefined;
+      const isDeferredToRoom = paymentMode === 'Note sur Chambre';
+
       const created = addRestaurantOrder({
         tableNumero: activeTable ? activeTable.numero : 'T1',
-        clientNom: cartClientNom || 'Client Restaurant',
-        chambreNumero: selectedRoomForBill || cartChambreNumero || undefined,
+        clientNom: cartClientNom || linkedResByRoom?.clientNom || 'Client Restaurant',
+        reservationId: finalReservationId,
+        chambreNumero: normalizedRoom,
         date: dateStr,
         heure: heureStr,
         dateCommande: dateStr,
@@ -569,7 +665,7 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
         totalNet: cartTotalNet,
         acompteVerse: existingAcompte,
         modePaiement: paymentMode,
-        statutPaiement: 'paye',
+        statutPaiement: isDeferredToRoom ? 'en_attente' : 'paye',
         statutCuisine: 'servi',
         statutAddition: 'payee',
         statut: 'pret',
@@ -594,24 +690,34 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
         finalMonnaieRendue = Math.max(0, parsedMontant - netAPercevoir);
       }
 
+      const normalizedRoom = (selectedRoomForBill || cartChambreNumero || orderToClose.chambreNumero || '').replace(/^ch\.?\s*/i, '').trim() || undefined;
+      const linkedResByRoom = normalizedRoom
+        ? recentClientReservations.find(
+            (r) => (r.chambreNumero || '').replace(/^ch\.?\s*/i, '').trim().toLowerCase() === normalizedRoom.toLowerCase()
+          )
+        : undefined;
+      const finalReservationId = cartReservationId || orderToClose.reservationId || linkedResByRoom?.id || undefined;
+
       closeRestaurantOrder(
         orderToClose.id,
         paymentMode as any,
-        selectedRoomForBill || cartChambreNumero || undefined,
+        normalizedRoom,
         finalMontantVerse,
-        finalMonnaieRendue
+        finalMonnaieRendue,
+        finalReservationId
       );
 
       // Préparer pour impression fidèle
       const updatedOrder: RestaurantOrder = {
         ...orderToClose,
         statutAddition: 'payee',
-        statutPaiement: 'paye',
+        statutPaiement: paymentMode === 'Note sur Chambre' ? 'en_attente' : 'paye',
         modePaiement: paymentMode,
         montantVerse: finalMontantVerse,
         monnaieRendue: finalMonnaieRendue,
         acompteVerse: acompteDeduit,
-        chambreNumero: selectedRoomForBill || cartChambreNumero || orderToClose.chambreNumero
+        reservationId: finalReservationId,
+        chambreNumero: normalizedRoom
       };
 
       setOrderToPrint(updatedOrder);
@@ -1020,6 +1126,14 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
                           setCartItems([]);
                           setCartClientNom(tbl.clientNom || 'Client Restaurant');
                           setCartChambreNumero(tbl.chambreNumero || '');
+                          const matchedRes = tbl.chambreNumero
+                            ? recentClientReservations.find(
+                                (r) => (r.chambreNumero || '').replace(/^ch\.?\s*/i, '').trim() === tbl.chambreNumero?.replace(/^ch\.?\s*/i, '').trim()
+                              )
+                            : undefined;
+                          setCartReservationId(matchedRes?.id || '');
+                          setCartNoReservation(!matchedRes);
+                          setSelectedRoomForBill(tbl.chambreNumero || '');
                         }
                       }}
                       className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer relative ${
@@ -1194,28 +1308,76 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
                 )}
               </div>
 
-              {/* Renseignement Client & Chambre */}
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              {/* Renseignement Client / Réservation récente (JOIN Facture Globale / FNE) & Chambre */}
+              <div className="space-y-2.5 text-xs">
                 <div>
-                  <label className="text-[10px] font-bold text-stone-600 uppercase">Nom Client</label>
-                  <input
-                    type="text"
-                    value={cartClientNom}
-                    onChange={(e) => setCartClientNom(e.target.value)}
-                    placeholder="ex: M. Kouassi"
-                    className="w-full mt-1 p-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-500"
-                  />
+                  <label className="text-[10px] font-bold text-stone-600 uppercase block">
+                    Client / Réservation récente (Rattachement Facture Globale &amp; FNE)
+                  </label>
+                  <select
+                    value={cartReservationId || (cartNoReservation ? '__no_reservation__' : '')}
+                    onChange={(e) => handleSelectClientReservation(e.target.value)}
+                    className="w-full mt-1 p-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-semibold text-stone-800 focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                  >
+                    <option value="__no_reservation__">Pas de réservation (Client de passage)</option>
+                    {recentClientReservations.map((res) => (
+                      <option key={res.id} value={res.id}>
+                        {res.clientNom} — Ch. {res.chambreNumero} ({res.dateDebut} → {res.dateFin})
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <div>
-                  <label className="text-[10px] font-bold text-stone-600 uppercase">Chambre (Optionnel)</label>
-                  <input
-                    type="text"
-                    value={cartChambreNumero}
-                    onChange={(e) => setCartChambreNumero(e.target.value)}
-                    placeholder="ex: Ch. 102"
-                    className="w-full mt-1 p-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-500"
-                  />
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] font-bold text-stone-600 uppercase block">
+                      Nom Client {cartReservationId ? '(Lié)' : '(Saisie libre)'}
+                    </label>
+                    <input
+                      type="text"
+                      list="addition-recent-clients-datalist"
+                      value={cartClientNom}
+                      onChange={(e) => handleClientNameChange(e.target.value)}
+                      placeholder="ex: M. Kouassi ou rechercher..."
+                      className="w-full mt-1 p-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-500"
+                    />
+                    <datalist id="addition-recent-clients-datalist">
+                      {recentClientReservations.map((res) => (
+                        <option key={res.id} value={res.clientNom}>
+                          {`Ch. ${res.chambreNumero} • ${res.dateDebut} → ${res.dateFin}`}
+                        </option>
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-stone-600 uppercase block">Chambre (Optionnel)</label>
+                    <input
+                      type="text"
+                      value={cartChambreNumero}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCartChambreNumero(val);
+                        setSelectedRoomForBill(val);
+                      }}
+                      placeholder="ex: 102"
+                      className="w-full mt-1 p-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-500"
+                    />
+                  </div>
                 </div>
+
+                {cartReservationId ? (
+                  <div className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 flex items-center gap-1.5">
+                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>
+                      Commande associée à la réservation de <strong>{cartClientNom}</strong>
+                      {cartChambreNumero ? ` (Ch. ${cartChambreNumero})` : ''} — incluse dans la Facture Globale / FNE.
+                    </span>
+                  </div>
+                ) : (
+                  <div className="px-2.5 py-1 rounded-lg bg-stone-50 border border-stone-200 text-[10px] text-stone-500">
+                    Client sans réservation — facturation directe au comptoir (non rattachée à une chambre).
+                  </div>
+                )}
               </div>
 
               {/* Liste des Articles dans la commande */}
@@ -1376,6 +1538,7 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
                       numeroCommande: `PRE-${selectedTableNumero}`,
                       tableNumero: selectedTableNumero,
                       clientNom: cartClientNom || 'Client Salle',
+                      reservationId: cartReservationId || undefined,
                       chambreNumero: selectedRoomForBill || cartChambreNumero || undefined,
                       dateCommande: new Date().toISOString().split('T')[0],
                       heureCommande: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
@@ -2999,13 +3162,25 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
                         Sélectionner la Chambre du Résident
                       </label>
                       <select
-                        value={selectedRoomForBill}
-                        onChange={(e) => setSelectedRoomForBill(e.target.value)}
+                        value={selectedRoomForBill.replace(/^ch\.?\s*/i, '').trim()}
+                        onChange={(e) => {
+                          const roomNum = e.target.value;
+                          setSelectedRoomForBill(roomNum);
+                          setCartChambreNumero(roomNum);
+                          const matchedRes = recentClientReservations.find(
+                            (r) => (r.chambreNumero || '').replace(/^ch\.?\s*/i, '').trim() === roomNum
+                          );
+                          if (matchedRes) {
+                            setCartReservationId(matchedRes.id);
+                            setCartClientNom(matchedRes.clientNom);
+                            setCartNoReservation(false);
+                          }
+                        }}
                         className="w-full p-2 bg-white border border-amber-300 rounded-xl text-xs font-semibold focus:ring-1 focus:ring-amber-500"
                       >
                         <option value="">-- Choisir une chambre occupée --</option>
                         {occupiedRooms.map((room) => (
-                          <option key={room.id} value={`Ch. ${room.numero}`}>
+                          <option key={room.id} value={room.numero}>
                             Chambre {room.numero} ({room.type})
                           </option>
                         ))}

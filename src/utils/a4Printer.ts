@@ -22,6 +22,7 @@ const FRAME_ID = 'a4-single-print-isolation-frame';
 const PORTAL_ID = 'a4-single-print-portal';
 const STYLE_ID = 'a4-single-print-style';
 const PX_PER_MM = 3.7795275591;
+let lastA4PrintAt = 0;
 
 export interface SingleA4PrintOptions {
   title?: string;
@@ -83,6 +84,10 @@ function prepareCleanClone(sourceEl: HTMLElement): HTMLElement {
     'overflow-y-auto',
     'overflow-x-auto',
     'overflow-auto',
+    'min-h-screen',
+    'min-h-full',
+    'h-screen',
+    'h-full',
     'max-w-sm',
     'max-w-md',
     'max-w-xs'
@@ -95,11 +100,13 @@ function prepareCleanClone(sourceEl: HTMLElement): HTMLElement {
   });
 
   // Retirer les classes de limitation de hauteur / scroll sur les enfants clonés
-  clone.querySelectorAll('.overflow-y-auto, .overflow-auto, .overflow-hidden').forEach((node) => {
+  clone.querySelectorAll('.overflow-y-auto, .overflow-auto, .overflow-hidden, .min-h-screen, .h-screen').forEach((node) => {
     node.classList.remove(
       'overflow-y-auto',
       'overflow-auto',
       'overflow-hidden',
+      'min-h-screen',
+      'h-screen',
       'max-h-80',
       'max-h-96',
       'max-h-[96vh]',
@@ -168,12 +175,14 @@ function fallbackPrintSingleA4Portal(
     @media print {
       html, body {
         width: 100% !important;
-        height: ${options.printableHeightMm}mm !important;
-        max-height: ${options.printableHeightMm}mm !important;
+        height: auto !important;
+        max-height: ${Math.max(170, options.printableHeightMm - 6)}mm !important;
         margin: 0 !important;
         padding: 0 !important;
         overflow: hidden !important;
         background: #ffffff !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -184,11 +193,16 @@ function fallbackPrintSingleA4Portal(
         display: block !important;
         width: 100% !important;
         max-width: ${options.printableWidthMm}mm !important;
-        max-height: ${options.printableHeightMm}mm !important;
+        height: auto !important;
+        max-height: ${Math.max(170, options.printableHeightMm - 6)}mm !important;
         margin: 0 auto !important;
         padding: 0 !important;
         overflow: hidden !important;
         background: #ffffff !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
       }
       #${PORTAL_ID} > .a4-single-print-content {
         display: block !important;
@@ -225,6 +239,10 @@ export function printSingleA4Element(
   options: SingleA4PrintOptions = {}
 ): boolean {
   if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+
+  const now = Date.now();
+  if (now - lastA4PrintAt < 600) return false;
+  lastA4PrintAt = now;
 
   const sourceEl = typeof target === 'string' ? document.getElementById(target) : target;
   if (!sourceEl) return false;
@@ -417,8 +435,8 @@ export function printSingleA4Element(
             );
             const measuredWidth = Math.max(clone.scrollWidth, printableWidthPx);
 
-            // Tampon de 6% sous la hauteur imprimable pour éviter tout débordement lié aux métriques d'impression
-            const heightRatio = measuredHeight > 0 ? (printableHeightPx * 0.94) / measuredHeight : 1;
+            // Tampon de 10% sous la hauteur imprimable pour éviter tout débordement / 2e page Chrome
+            const heightRatio = measuredHeight > 0 ? (printableHeightPx * 0.90) / measuredHeight : 1;
             const widthRatio = measuredWidth > printableWidthPx ? (printableWidthPx * 0.98) / measuredWidth : 1;
             const rawRatio = Math.min(heightRatio, widthRatio, 1);
 
@@ -428,6 +446,7 @@ export function printSingleA4Element(
           }
 
           // 8. Verrouillage final strict sur 1 seule et unique page A4
+          const safeMaxHeightMm = Math.max(170, printableHeightMm - 6);
           const lockStyle = frameDoc.createElement('style');
           lockStyle.textContent = `
             @page {
@@ -437,21 +456,27 @@ export function printSingleA4Element(
             @media print {
               html, body {
                 width: 100% !important;
-                height: ${printableHeightMm}mm !important;
-                max-height: ${printableHeightMm}mm !important;
+                height: auto !important;
+                max-height: ${safeMaxHeightMm}mm !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow: hidden !important;
                 background: #ffffff !important;
+                break-before: avoid !important;
+                page-break-before: avoid !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
               }
               .a4-single-sheet {
                 width: 100% !important;
                 max-width: ${printableWidthMm}mm !important;
                 height: auto !important;
-                max-height: ${printableHeightMm}mm !important;
+                max-height: ${safeMaxHeightMm}mm !important;
                 margin: 0 auto !important;
                 padding: 0 !important;
                 overflow: hidden !important;
+                break-before: avoid !important;
+                page-break-before: avoid !important;
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
                 break-after: avoid !important;
@@ -461,6 +486,8 @@ export function printSingleA4Element(
                 ${scale < 0.999 ? `zoom: ${scale.toFixed(4)} !important;` : ''}
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
+                break-after: avoid !important;
+                page-break-after: avoid !important;
               }
             }
           `;

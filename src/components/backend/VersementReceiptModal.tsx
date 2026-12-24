@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { jsPDF } from 'jspdf';
 import {
   X,
@@ -56,6 +56,26 @@ export const VersementReceiptModal: React.FC<VersementReceiptModalProps> = ({
       fitSinglePage: true
     });
   };
+
+  // Intercepter Ctrl+P / Cmd+P pour n'imprimer qu'une seule copie (thermique ou A4)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        if (activeFormat === 'thermal' && thermalContainerRef.current) {
+          printThermalTicket(thermalContainerRef.current, '80mm', `Reçu-Versement-${versement.numeroRecu}`);
+        } else {
+          printSingleA4Element(a4ContainerRef.current, {
+            title: `Bordereau_${versement.numeroRecu}`,
+            marginMm: 8,
+            fitSinglePage: true
+          });
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeFormat, versement.numeroRecu]);
 
   // 3. Téléchargement PDF officiel (via jsPDF)
   const handleDownloadPDF = () => {

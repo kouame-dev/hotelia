@@ -882,6 +882,7 @@ export interface RestaurantOrder {
   serveurNom: string;
   clientNom: string;
   clientTelephone?: string;
+  reservationId?: string; // Lien FK vers la réservation hôtel (Facture Globale / FNE)
   chambreNumero?: string; // Si rattaché à une chambre d'hôtel
   date: string; // YYYY-MM-DD
   heure: string; // HH:mm
