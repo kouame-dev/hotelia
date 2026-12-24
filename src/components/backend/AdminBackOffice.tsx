@@ -30,6 +30,7 @@ import { MaintenanceDashboard } from './MaintenanceDashboard.tsx';
 import { CashRegisterManagementTab } from './CashRegisterManagementTab.tsx';
 import { RealtimeAnalyticsDashboardTab } from './RealtimeAnalyticsDashboardTab.tsx';
 import { HousekeepingManagementTab } from './HousekeepingManagementTab.tsx';
+import { DailyOperationsSummaryWidget } from './DailyOperationsSummaryWidget.tsx';
 import { SoundNotificationModal } from './SoundNotificationModal.tsx';
 import { ErrorBoundary } from '../common/ErrorBoundary.tsx';
 import { useHotelSettings } from '../../context/SettingsContext.tsx';
@@ -1579,6 +1580,32 @@ export const AdminBackOffice: React.FC<AdminBackOfficeProps> = ({
               )}
             </div>
           </div>
+        )}
+
+        {/* Widget Récapitulatif Quotidien : Taux d'occupation, Arrivées & Départs du jour */}
+        {(isTabAllowed('occupancy_dashboard') ||
+          isTabAllowed('reservations') ||
+          isTabAllowed('calendar') ||
+          isTabAllowed('gantt') ||
+          isTabAllowed('chambres') ||
+          isTabAllowed('gouvernante')) && (
+          <ErrorBoundary fallbackTitle="Erreur sur le récapitulatif du jour">
+            <DailyOperationsSummaryWidget
+              onOpenCalendar={isTabAllowed('calendar') ? () => handleTabClick('calendar') : undefined}
+              onOpenReservations={isTabAllowed('reservations') ? () => handleTabClick('reservations') : undefined}
+              onOpenOccupancyDashboard={
+                isTabAllowed('occupancy_dashboard') ? () => handleTabClick('occupancy_dashboard') : undefined
+              }
+              onCreateReservation={
+                isTabAllowed('reservations') && hasPermission('reservations', 'add')
+                  ? () => {
+                      setActiveTab('reservations');
+                      setReservationSubTab('ajouter');
+                    }
+                  : undefined
+              }
+            />
+          </ErrorBoundary>
         )}
 
         {/* Tab 0 : Tableau de Bord des Revenus & Ventes (Quotidien & Mensuel) */}

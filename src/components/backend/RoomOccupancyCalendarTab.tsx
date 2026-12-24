@@ -6,15 +6,12 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
-  Filter,
   Search,
   Plus,
-  Eye,
   Bed,
   Clock,
   DollarSign,
   TrendingUp,
-  CheckCircle2,
   AlertCircle,
   X,
   Printer,
@@ -24,20 +21,18 @@ import {
   User,
   Phone,
   Mail,
-  CreditCard,
   Sparkles,
-  ArrowRight,
   ExternalLink,
-  ShieldCheck,
-  Check
+  GanttChart
 } from 'lucide-react';
+import { MonthlyGanttCalendar } from './MonthlyGanttCalendar.tsx';
 
 interface RoomOccupancyCalendarTabProps {
   onNavigateToReservation?: (resId?: string) => void;
   onNavigateToGantt?: (date?: string) => void;
 }
 
-type CalendarViewMode = 'month_grid' | 'room_matrix' | 'agenda_list';
+type CalendarViewMode = 'gantt_month' | 'month_grid' | 'agenda_list';
 
 export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> = ({
   onNavigateToReservation,
@@ -46,6 +41,9 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
   const {
     reservations,
     chambres,
+    housekeepingStates,
+    maintenanceTickets,
+    hasPermission,
     addReservation,
     updateReservationStatus,
     updateReservation
@@ -61,7 +59,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
     return new Date(today.getFullYear(), today.getMonth(), 1);
   });
 
-  const [viewMode, setViewMode] = useState<CalendarViewMode>('month_grid');
+  const [viewMode, setViewMode] = useState<CalendarViewMode>('gantt_month');
 
   // Filtres
   const [selectedRoomNumber, setSelectedRoomNumber] = useState<string>('all');
@@ -71,6 +69,10 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
 
   // Modales interactives
   const [selectedReservation, setSelectedReservation] = useState<ReservationItem | null>(null);
+  const [editResChambre, setEditResChambre] = useState<string>('');
+  const [editResDebut, setEditResDebut] = useState<string>('');
+  const [editResFin, setEditResFin] = useState<string>('');
+  const [editResError, setEditResError] = useState<string | null>(null);
   const [selectedDayDetails, setSelectedDayDetails] = useState<string | null>(null); // YYYY-MM-DD
   const [quickBookingDate, setQuickBookingDate] = useState<{ date: string; chambreNumero?: string } | null>(null);
 
@@ -85,6 +87,24 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
   const [newHeureFin, setNewHeureFin] = useState('17:00');
   const [newModePaiement, setNewModePaiement] = useState<'Orange Money' | 'Wave' | 'MTN Money' | 'Espèces / Caisse'>('Orange Money');
   const [newAcompte, setNewAcompte] = useState<number>(0);
+
+  const openQuickBooking = (date: string, chambreNumero?: string) => {
+    const targetRoom = chambreNumero || (selectedRoomNumber !== 'all' ? selectedRoomNumber : chambres[0]?.numero || '101');
+    const [y, m, d] = date.split('-').map(Number);
+    const nextDay = new Date(y || 2026, (m || 1) - 1, (d || 1) + 1, 12, 0, 0);
+    const nextDayStr = `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
+    setNewChambreNum(targetRoom);
+    setNewDateFin(nextDayStr);
+    setQuickBookingDate({ date, chambreNumero: targetRoom });
+  };
+
+  const openReservationModal = (res: ReservationItem) => {
+    setSelectedReservation(res);
+    setEditResChambre(res.chambreNumero);
+    setEditResDebut(res.dateDebut);
+    setEditResFin(res.dateFin || res.dateDebut);
+    setEditResError(null);
+  };
 
   // Année et Mois actifs
   const year = currentDate.getFullYear();
@@ -327,21 +347,22 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
   const handleCreateQuickBooking = (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickBookingDate) return;
-    if (!newClientNom.trim()) {
-      alert('Veuillez saisir le nom du client.');
-      return;
-    }
+    if (!newClientNom.trim()) return;
 
     const room = chambres.find(c => c.numero === newChambreNum);
     const prixNuit = room?.prixNuit || 15000;
     const prixHeure = room?.prixHeure || 2500;
 
-    let montant = 0;
-    if (newType === 'nuit') {
-      montant = prixNuit;
-    } else {
-      montant = newDureeHeures * prixHeure;
+    let nbNuitsCalc = 1;
+    if (newType === 'nuit' && newDateFin && newDateFin > quickBookingDate.date) {
+      const [sy, sm, sd] = quickBookingDate.date.split('-').map(Number);
+      const [ey, em, ed] = newDateFin.split('-').map(Number);
+      const startD = new Date(sy, sm - 1, sd, 12, 0, 0);
+      const endD = new Date(ey, em - 1, ed, 12, 0, 0);
+      nbNuitsCalc = Math.max(1, Math.round((endD.getTime() - startD.getTime()) / 86400000));
     }
+
+    const montant = newType === 'nuit' ? nbNuitsCalc * prixNuit : newDureeHeures * prixHeure;
 
     const newRes: ReservationItem = {
       id: `res-${Date.now().toString().slice(-6)}`,
@@ -351,11 +372,11 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
       chambreType: room?.typeNom || room?.type || 'Deluxe',
       typeReservation: newType,
       dateDebut: quickBookingDate.date,
-      dateFin: newType === 'nuit' ? (newDateFin || quickBookingDate.date) : quickBookingDate.date,
+      dateFin: newType === 'nuit' ? (newDateFin && newDateFin > quickBookingDate.date ? newDateFin : quickBookingDate.date) : quickBookingDate.date,
       heureDebut: newType === 'heure' ? newHeureDebut : '14:00',
       heureFin: newType === 'heure' ? newHeureFin : '12:00',
       dureeHeures: newType === 'heure' ? newDureeHeures : undefined,
-      nbNuits: newType === 'nuit' ? 1 : undefined,
+      nbNuits: newType === 'nuit' ? nbNuitsCalc : undefined,
       nbPersonnes: 2,
       statutReservation: 'confirmee',
       statutPaiement: newAcompte >= montant ? 'paye' : newAcompte > 0 ? 'acompte' : 'en_attente',
@@ -391,8 +412,8 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                 <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-white">
                   Calendrier Interactif des Chambres
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">
-                  Vue Mensuelle
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#C5A880]/20 text-[#C5A880] border border-[#C5A880]/40">
+                  {viewMode === 'gantt_month' ? 'Gantt Mensuel · Drag & Drop' : 'Vue Mensuelle'}
                 </span>
               </div>
               <p className="text-xs text-stone-400 mt-0.5">
@@ -441,6 +462,20 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
             <div className="flex items-center bg-stone-900 border border-stone-700/80 rounded-2xl p-1 shadow-inner">
               <button
                 type="button"
+                onClick={() => setViewMode('gantt_month')}
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'gantt_month'
+                    ? 'bg-[#C5A880] text-slate-950 font-bold shadow-md'
+                    : 'text-stone-300 hover:text-white hover:bg-stone-800'
+                }`}
+                title="Vue Gantt interactive du mois avec glisser-déposer"
+              >
+                <GanttChart className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Vue Gantt Mois</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setViewMode('month_grid')}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'month_grid'
@@ -451,20 +486,6 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
               >
                 <Grid className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Grille Mensuelle</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewMode('room_matrix')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  viewMode === 'room_matrix'
-                    ? 'bg-[#C5A880] text-slate-950 font-bold shadow-md'
-                    : 'text-stone-300 hover:text-white hover:bg-stone-800'
-                }`}
-                title="Vue planning 30 jours par chambre"
-              >
-                <CalendarIcon className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Matrice Chambres</span>
               </button>
 
               <button
@@ -498,7 +519,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
             {/* Bouton Nouvelle Réservation Rapide */}
             <button
               type="button"
-              onClick={() => setQuickBookingDate({ date: todayStr, chambreNumero: '101' })}
+              onClick={() => openQuickBooking(todayStr, '101')}
               className="flex items-center space-x-1.5 px-4 py-2 rounded-2xl bg-[#C5A880] hover:bg-[#b59870] text-slate-950 font-bold text-xs transition-all shadow-md cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -802,7 +823,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                             key={res.id}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedReservation(res);
+                              openReservationModal(res);
                             }}
                             className={`px-1.5 py-0.8 rounded text-[10px] font-medium leading-tight flex items-center justify-between transition-transform hover:scale-[1.02] shadow-xs cursor-pointer border ${getStatusColor(
                               res.statutReservation
@@ -840,7 +861,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setQuickBookingDate({ date: fullDateStr, chambreNumero: '101' });
+                        openQuickBooking(fullDateStr, '101');
                       }}
                       className="p-1 rounded-md bg-[#C5A880] text-slate-950 hover:bg-[#b59870] transition-colors"
                       title="Ajouter une réservation pour cette date"
@@ -856,124 +877,28 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
       )}
 
       {/* ========================================================================= */}
-      {/* 5. VUE 2 : MATRICE CHAMBRES (PLANNING 30 JOURS HÔTELIER)                  */}
+      {/* 5. VUE 2 : GANTT MENSUEL INTERACTIF (GLISSER-DÉPOSER & REDIMENSIONNEMENT)  */}
       {/* ========================================================================= */}
-      {viewMode === 'room_matrix' && (
-        <div className="bg-white border border-stone-200 rounded-3xl shadow-sm overflow-hidden">
-          <div className="p-4 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <CalendarIcon className="w-4 h-4 text-[#C5A880]" />
-              <span className="text-xs font-bold text-stone-800">
-                Matrice d'Occupation par Chambre — {monthNames[month]} {year}
-              </span>
-            </div>
-            <span className="text-[11px] text-stone-500">
-              Défilement horizontal pour visualiser les 30/31 jours du mois
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#1C1B18] text-white">
-                  <th className="sticky left-0 z-20 bg-[#1C1B18] p-3 text-left font-bold text-xs border-r border-stone-800 min-w-[160px]">
-                    Chambre
-                  </th>
-                  {Array.from({ length: daysInMonth }).map((_, idx) => {
-                    const dayNum = idx + 1;
-                    const dayStr = String(dayNum).padStart(2, '0');
-                    const monthStr = String(month + 1).padStart(2, '0');
-                    const fullDateStr = `${year}-${monthStr}-${dayStr}`;
-                    const isToday = fullDateStr === todayStr;
-
-                    return (
-                      <th
-                        key={dayNum}
-                        className={`p-2 text-center font-mono text-[11px] min-w-[40px] border-r border-stone-800/60 ${
-                          isToday ? 'bg-[#C5A880] text-slate-950 font-bold' : ''
-                        }`}
-                      >
-                        <div>{dayNum}</div>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-200">
-                {chambres.map((chambre) => {
-                  return (
-                    <tr key={chambre.id} className="hover:bg-stone-50/80 transition-colors">
-                      {/* Colonne fixe chambre */}
-                      <td className="sticky left-0 z-10 bg-white p-3 border-r border-stone-200 shadow-sm">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center font-mono font-bold text-stone-800 text-xs">
-                            {chambre.numero}
-                          </div>
-                          <div>
-                            <div className="font-bold text-xs text-stone-900 leading-tight">
-                              Chambre {chambre.numero}
-                            </div>
-                            <div className="text-[10px] text-stone-500 truncate max-w-[110px]">
-                              {chambre.typeNom || chambre.type}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Cellules des jours pour cette chambre */}
-                      {Array.from({ length: daysInMonth }).map((_, idx) => {
-                        const dayNum = idx + 1;
-                        const dayStr = String(dayNum).padStart(2, '0');
-                        const monthStr = String(month + 1).padStart(2, '0');
-                        const fullDateStr = `${year}-${monthStr}-${dayStr}`;
-
-                        // Réservations de cette chambre ce jour
-                        const resForDay = (reservationsByDate.get(fullDateStr) || []).filter(
-                          (r) => r.chambreNumero === chambre.numero && r.statutReservation !== 'annulee'
-                        );
-
-                        const isOccupied = resForDay.length > 0;
-                        const firstRes = resForDay[0];
-                        const isToday = fullDateStr === todayStr;
-
-                        return (
-                          <td
-                            key={fullDateStr}
-                            onClick={() => {
-                              if (firstRes) {
-                                setSelectedReservation(firstRes);
-                              } else {
-                                setQuickBookingDate({ date: fullDateStr, chambreNumero: chambre.numero });
-                              }
-                            }}
-                            className={`p-1 text-center border-r border-stone-100 relative group cursor-pointer transition-colors ${
-                              isToday ? 'bg-amber-50/50' : ''
-                            }`}
-                          >
-                            {isOccupied ? (
-                              <div
-                                className={`w-full py-2 px-1 rounded text-[10px] font-semibold text-white truncate shadow-xs ${getStatusColor(
-                                  firstRes.statutReservation
-                                )}`}
-                                title={`${firstRes.clientNom || 'Client'} (${firstRes.typeReservation === 'heure' ? 'Heures' : 'Nuitée'})`}
-                              >
-                                {((firstRes.clientNom || 'Client').trim().split(' ')[0] || 'Client')}
-                              </div>
-                            ) : (
-                              <div className="w-full h-8 rounded flex items-center justify-center text-stone-300 hover:bg-[#C5A880]/20 hover:text-[#C5A880] transition-colors">
-                                <Plus className="w-3 h-3 opacity-0 group-hover:opacity-100 stroke-[2.5]" />
-                              </div>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      {viewMode === 'gantt_month' && (
+        <MonthlyGanttCalendar
+          year={year}
+          month={month}
+          daysInMonth={daysInMonth}
+          todayStr={todayStr}
+          chambres={
+            selectedRoomNumber === 'all'
+              ? chambres
+              : chambres.filter((c) => c.numero === selectedRoomNumber)
+          }
+          reservations={filteredReservations}
+          allReservations={reservations}
+          housekeepingStates={housekeepingStates}
+          maintenanceTickets={maintenanceTickets}
+          canEditReservations={hasPermission('reservations', 'edit')}
+          onUpdateReservation={updateReservation}
+          onSelectReservation={openReservationModal}
+          onQuickBook={(date, chambreNumero) => openQuickBooking(date, chambreNumero)}
+        />
       )}
 
       {/* ========================================================================= */}
@@ -1001,7 +926,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
               <p className="text-sm font-semibold">Aucune réservation trouvée pour ce mois ou selon vos filtres.</p>
               <button
                 type="button"
-                onClick={() => setQuickBookingDate({ date: todayStr, chambreNumero: '101' })}
+                onClick={() => openQuickBooking(todayStr, '101')}
                 className="mt-3 px-4 py-2 rounded-xl bg-[#C5A880] text-slate-950 font-bold text-xs"
               >
                 + Créer une réservation
@@ -1022,7 +947,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                   return (
                     <div
                       key={res.id}
-                      onClick={() => setSelectedReservation(res)}
+                      onClick={() => openReservationModal(res)}
                       className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/80 transition-colors cursor-pointer"
                     >
                       {/* Info gauche : Date & Chambre */}
@@ -1079,7 +1004,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSelectedReservation(res);
+                            openReservationModal(res);
                           }}
                           className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-[#C5A880] hover:text-slate-950 text-stone-700 font-semibold text-xs transition-colors"
                         >
@@ -1167,23 +1092,138 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                 )}
               </div>
 
-              {/* Créneaux Dates */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
-                  <span className="text-stone-500 text-[10px] uppercase font-bold block">Date Arrivée</span>
-                  <span className="font-bold text-stone-900 text-xs mt-0.5 block">{selectedReservation.dateDebut}</span>
-                  {selectedReservation.heureDebut && (
-                    <span className="text-[11px] text-stone-600">à {selectedReservation.heureDebut}</span>
+              {/* Créneaux Dates & Chambre + Modification rapide */}
+              {hasPermission('reservations', 'edit') ? (
+                <div className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-stone-600">
+                      Modifier dates ou chambre
+                    </span>
+                    <span className="text-[10px] text-stone-400">
+                      (ou glisser-déposer sur le Gantt)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-stone-500 block mb-0.5">Chambre</label>
+                      <select
+                        value={editResChambre}
+                        onChange={(e) => {
+                          setEditResChambre(e.target.value);
+                          setEditResError(null);
+                        }}
+                        className="w-full p-1.5 rounded-lg border border-stone-300 bg-white font-semibold text-xs"
+                      >
+                        {chambres.map((c) => (
+                          <option key={c.id} value={c.numero}>
+                            Ch. {c.numero} ({c.typeNom || c.type})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-stone-500 block mb-0.5">Arrivée</label>
+                      <input
+                        type="date"
+                        value={editResDebut}
+                        onChange={(e) => {
+                          setEditResDebut(e.target.value);
+                          setEditResError(null);
+                        }}
+                        className="w-full p-1.5 rounded-lg border border-stone-300 bg-white font-semibold text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-stone-500 block mb-0.5">Départ</label>
+                      <input
+                        type="date"
+                        value={editResFin}
+                        disabled={selectedReservation.typeReservation === 'heure'}
+                        onChange={(e) => {
+                          setEditResFin(e.target.value);
+                          setEditResError(null);
+                        }}
+                        className="w-full p-1.5 rounded-lg border border-stone-300 bg-white font-semibold text-xs disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+                  {editResError && (
+                    <p className="text-[11px] font-semibold text-rose-600">{editResError}</p>
+                  )}
+                  {(editResChambre !== selectedReservation.chambreNumero ||
+                    editResDebut !== selectedReservation.dateDebut ||
+                    editResFin !== (selectedReservation.dateFin || selectedReservation.dateDebut)) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const isHour = selectedReservation.typeReservation === 'heure';
+                        const finalEnd = isHour ? editResDebut : editResFin;
+                        if (!editResDebut || (!isHour && (!finalEnd || finalEnd <= editResDebut))) {
+                          setEditResError('La date de départ doit être postérieure à la date d’arrivée.');
+                          return;
+                        }
+                        const targetRoom = chambres.find((c) => c.numero === editResChambre);
+                        let newNuits = selectedReservation.nbNuits;
+                        let newTotal = selectedReservation.montantTotal;
+                        if (!isHour) {
+                          const [sy, sm, sd] = editResDebut.split('-').map(Number);
+                          const [ey, em, ed] = finalEnd.split('-').map(Number);
+                          const sD = new Date(sy, sm - 1, sd, 12, 0, 0);
+                          const eD = new Date(ey, em - 1, ed, 12, 0, 0);
+                          newNuits = Math.max(1, Math.round((eD.getTime() - sD.getTime()) / 86400000));
+                          const rate = targetRoom?.prixNuit || 15000;
+                          newTotal = rate * newNuits;
+                        }
+                        const conflict = reservations.find((other) => {
+                          if (other.id === selectedReservation.id || other.statutReservation === 'annulee') return false;
+                          if (other.chambreNumero !== editResChambre || !other.dateDebut) return false;
+                          const otherEnd = other.dateFin && other.dateFin > other.dateDebut ? other.dateFin : other.dateDebut;
+                          if (isHour || other.typeReservation === 'heure') {
+                            return other.dateDebut === editResDebut;
+                          }
+                          return editResDebut < otherEnd && finalEnd > other.dateDebut;
+                        });
+                        if (conflict) {
+                          setEditResError(`Conflit détecté avec ${conflict.clientNom} (${conflict.dateDebut} → ${conflict.dateFin || conflict.dateDebut}).`);
+                          return;
+                        }
+                        const updatedFields: Partial<ReservationItem> = {
+                          chambreNumero: editResChambre,
+                          chambreType: targetRoom ? targetRoom.typeNom : selectedReservation.chambreType,
+                          dateDebut: editResDebut,
+                          dateFin: finalEnd,
+                          nbNuits: newNuits,
+                          montantTotal: newTotal,
+                          resteAPayer: Math.max(0, newTotal - (selectedReservation.acompteVerse || 0))
+                        };
+                        updateReservation(selectedReservation.id, updatedFields);
+                        setSelectedReservation({ ...selectedReservation, ...updatedFields });
+                        setEditResError(null);
+                      }}
+                      className="w-full py-1.5 rounded-xl bg-[#1C1B18] hover:bg-stone-800 text-[#C5A880] font-bold text-xs transition-colors cursor-pointer"
+                    >
+                      Enregistrer les nouvelles dates
+                    </button>
                   )}
                 </div>
-                <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
-                  <span className="text-stone-500 text-[10px] uppercase font-bold block">Date Départ</span>
-                  <span className="font-bold text-stone-900 text-xs mt-0.5 block">{selectedReservation.dateFin || selectedReservation.dateDebut}</span>
-                  {selectedReservation.heureFin && (
-                    <span className="text-[11px] text-stone-600">à {selectedReservation.heureFin}</span>
-                  )}
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
+                    <span className="text-stone-500 text-[10px] uppercase font-bold block">Date Arrivée</span>
+                    <span className="font-bold text-stone-900 text-xs mt-0.5 block">{selectedReservation.dateDebut}</span>
+                    {selectedReservation.heureDebut && (
+                      <span className="text-[11px] text-stone-600">à {selectedReservation.heureDebut}</span>
+                    )}
+                  </div>
+                  <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
+                    <span className="text-stone-500 text-[10px] uppercase font-bold block">Date Départ</span>
+                    <span className="font-bold text-stone-900 text-xs mt-0.5 block">{selectedReservation.dateFin || selectedReservation.dateDebut}</span>
+                    {selectedReservation.heureFin && (
+                      <span className="text-[11px] text-stone-600">à {selectedReservation.heureFin}</span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Détails financiers */}
               <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1.5">
@@ -1307,7 +1347,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                   onClick={() => {
                     const date = selectedDayDetails;
                     setSelectedDayDetails(null);
-                    setQuickBookingDate({ date, chambreNumero: '101' });
+                    openQuickBooking(date, '101');
                   }}
                   className="px-3 py-1.5 rounded-xl bg-[#C5A880] hover:bg-[#b59870] text-slate-950 font-bold text-xs flex items-center gap-1 shadow-sm"
                 >
@@ -1369,7 +1409,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                             onClick={() => {
                               const date = selectedDayDetails;
                               setSelectedDayDetails(null);
-                              setQuickBookingDate({ date, chambreNumero: chambre.numero });
+                              openQuickBooking(date, chambre.numero);
                             }}
                             className="px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1 shadow-xs"
                           >
@@ -1388,7 +1428,7 @@ export const RoomOccupancyCalendarTab: React.FC<RoomOccupancyCalendarTabProps> =
                             key={r.id}
                             onClick={() => {
                               setSelectedDayDetails(null);
-                              setSelectedReservation(r);
+                              openReservationModal(r);
                             }}
                             className="p-2.5 bg-white rounded-xl border border-stone-200 flex items-center justify-between hover:border-[#C5A880] transition-colors cursor-pointer text-xs"
                           >
