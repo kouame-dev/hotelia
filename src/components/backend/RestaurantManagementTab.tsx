@@ -3169,46 +3169,55 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
             </div>
 
             {/* Aperçu Ticket Restaurant */}
-            <div id="restaurant-ticket-preview-box" className={`${printFormat === 'thermal' ? 'thermal-ticket-container font-mono' : 'font-sans'} bg-stone-50 border border-stone-300 rounded-xl p-4 text-xs text-stone-800 space-y-2 max-h-80 overflow-y-auto shadow-inner`}>
-              <div className="ticket-header center border-b border-stone-300 pb-2">
-                <span className="font-bold text-sm block tracking-wider uppercase">HÔTEL REFUGE BANANERAIE DE BONGOUANOU</span>
-                <span className="font-bold text-xs block text-emerald-800 uppercase">RESTAURANT &amp; BAR LOUNGE</span>
-                <span className="text-[10px] text-stone-500 block">Bongouanou, Côte d'Ivoire • Tél: +225 07 00 00 00</span>
+            <div
+              id="restaurant-ticket-preview-box"
+              className={`${printFormat === 'thermal' ? 'thermal-ticket-container mx-auto border-2 border-stone-800 bg-white text-black' : 'font-sans bg-stone-50 border border-stone-300 text-stone-800'} rounded-xl p-4 text-[13.5px] leading-snug space-y-2.5 max-h-96 overflow-y-auto shadow-inner`}
+              style={printFormat === 'thermal' ? {
+                width: '320px',
+                maxWidth: '100%',
+                fontFamily: "'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif",
+                fontVariantNumeric: 'tabular-nums'
+              } : undefined}
+            >
+              <div className="ticket-header center border-b-2 border-dashed border-black pb-2.5 text-center space-y-0.5">
+                <span className="font-extrabold text-[15px] block tracking-wide uppercase text-black">HÔTEL REFUGE BANANERAIE DE BONGOUANOU</span>
+                <span className="font-bold text-[13px] block text-black uppercase">RESTAURANT &amp; BAR LOUNGE</span>
+                <span className="text-[12px] font-medium text-black block">Bongouanou, Côte d'Ivoire • Tél: +225 07 00 00 00</span>
 
                 {isTicketPreviewProforma || orderToPrint.statutAddition !== 'payee' ? (
-                  <div className="mt-2 py-0.5 px-2 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold uppercase rounded">
+                  <div className="mt-2 py-1 px-2 border-y-2 border-black text-black text-[12.5px] font-extrabold uppercase">
                     *** NOTE PROVISOIRE / PRÉ-ADDITION ***
                   </div>
                 ) : (
-                  <div className="mt-2 py-0.5 px-2 bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold uppercase rounded">
+                  <div className="mt-2 py-1 px-2 border-y-2 border-black text-black text-[12.5px] font-extrabold uppercase">
                     *** FACTURE ACQUITTÉE / REÇU DE CAISSE ***
                   </div>
                 )}
               </div>
 
-              <div className="text-[11px] space-y-0.5 border-b border-stone-300 pb-2">
-                <div className="flex justify-between">
-                  <span>Commande N° :</span>
-                  <span className="font-bold">{orderToPrint.numeroCommande}</span>
+              <div className="text-[13px] space-y-1 border-b-2 border-dashed border-black pb-2.5 text-black">
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">Commande N° :</span>
+                  <span className="font-extrabold">{orderToPrint.numeroCommande}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Table :</span>
-                  <span className="font-bold">Table {orderToPrint.tableNumero}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">Table :</span>
+                  <span className="font-extrabold">Table {orderToPrint.tableNumero}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Date &amp; Heure :</span>
-                  <span>{orderToPrint.dateCommande} à {orderToPrint.heureCommande}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">Date &amp; Heure :</span>
+                  <span className="font-semibold">{orderToPrint.dateCommande} à {orderToPrint.heureCommande}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Client :</span>
-                  <span className="font-bold">{orderToPrint.clientNom}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">Client :</span>
+                  <span className="font-extrabold">{orderToPrint.clientNom}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Serveur :</span>
-                  <span>{orderToPrint.serveurNom}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium">Serveur :</span>
+                  <span className="font-semibold">{orderToPrint.serveurNom}</span>
                 </div>
                 {orderToPrint.chambreNumero && (
-                  <div className="flex justify-between text-emerald-800 font-bold">
+                  <div className="flex justify-between text-black font-extrabold">
                     <span>Note sur Chambre :</span>
                     <span>{orderToPrint.chambreNumero}</span>
                   </div>
@@ -3216,34 +3225,34 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
               </div>
 
               {/* Détail articles */}
-              <div className="space-y-1 border-b border-stone-300 pb-2">
+              <div className="space-y-1.5 border-b-2 border-dashed border-black pb-2.5 text-black">
                 {(orderToPrint.articles || orderToPrint.items || []).map((art, i) => (
-                  <div key={i} className="flex justify-between text-[11px]">
-                    <span className="truncate pr-2">
-                      {art.quantite}× {art.nom}
+                  <div key={i} className="flex justify-between gap-2 text-[13px]">
+                    <span className="break-words min-w-0 flex-1 font-medium text-left">
+                      <strong>{art.quantite}×</strong> {art.nom}
                     </span>
-                    <span className="font-bold shrink-0">{formatPrice(art.totalLigne)}</span>
+                    <span className="font-extrabold shrink-0 whitespace-nowrap">{formatPrice(art.totalLigne)}</span>
                   </div>
                 ))}
               </div>
 
               {/* Totaux financiers & Déduction Acompte */}
-              <div className="total-section space-y-1 pt-1 text-[11px]">
-                <div className="flex justify-between">
+              <div className="total-section space-y-1.5 pt-1 text-[13px] text-black">
+                <div className="flex justify-between font-semibold">
                   <span>Total Brut Articles :</span>
-                  <span className="font-bold">{formatPrice(orderToPrint.totalBrut || orderToPrint.totalNet)}</span>
+                  <span className="font-extrabold">{formatPrice(orderToPrint.totalBrut || orderToPrint.totalNet)}</span>
                 </div>
 
                 {(orderToPrint.acompteDeduit || 0) > 0 && (
-                  <div className="flex justify-between text-emerald-800 font-semibold bg-emerald-50 px-1 py-0.5 rounded">
+                  <div className="flex justify-between text-black font-bold border border-black px-2 py-0.5 rounded">
                     <span>Acompte Réservation déduit :</span>
                     <span>- {formatPrice(orderToPrint.acompteDeduit || 0)}</span>
                   </div>
                 )}
 
-                <div className="flex justify-between font-bold text-sm pt-1 border-t border-stone-300">
+                <div className="flex justify-between font-extrabold text-[16px] pt-1.5 border-t-2 border-black text-black">
                   <span>NET {orderToPrint.statutAddition === 'payee' ? 'PAYÉ' : 'À PAYER'} :</span>
-                  <span className="text-emerald-800 font-bold">
+                  <span className="text-black font-extrabold">
                     {formatPrice(
                       (orderToPrint.acompteDeduit || 0) > 0
                         ? Math.max(0, orderToPrint.totalNet - (orderToPrint.acompteDeduit || 0))
@@ -3254,29 +3263,29 @@ export const RestaurantManagementTab: React.FC<RestaurantManagementTabProps> = (
 
                 {orderToPrint.statutAddition === 'payee' && (
                   <>
-                    <div className="flex justify-between text-stone-600 pt-1">
-                      <span>Règlement :</span>
-                      <span className="font-semibold">{orderToPrint.modePaiement}</span>
+                    <div className="flex justify-between text-black pt-1">
+                      <span className="font-medium">Règlement :</span>
+                      <span className="font-extrabold uppercase">{orderToPrint.modePaiement}</span>
                     </div>
 
                     {(orderToPrint.montantVerse || 0) > 0 && (
-                      <div className="flex justify-between text-stone-600">
-                        <span>Montant Reçu (Espèces) :</span>
-                        <span className="font-mono">{formatPrice(orderToPrint.montantVerse || 0)}</span>
+                      <div className="flex justify-between text-black">
+                        <span className="font-medium">Montant Reçu (Espèces) :</span>
+                        <span className="font-bold">{formatPrice(orderToPrint.montantVerse || 0)}</span>
                       </div>
                     )}
 
                     {(orderToPrint.monnaieRendue || 0) > 0 && (
-                      <div className="flex justify-between text-emerald-700 font-bold">
+                      <div className="flex justify-between text-black font-extrabold">
                         <span>Monnaie Rendue :</span>
-                        <span className="font-mono">{formatPrice(orderToPrint.monnaieRendue || 0)}</span>
+                        <span>{formatPrice(orderToPrint.monnaieRendue || 0)}</span>
                       </div>
                     )}
                   </>
                 )}
               </div>
 
-              <div className="ticket-footer center pt-2 border-t border-dashed border-stone-300 text-[10px] text-stone-500">
+              <div className="ticket-footer center text-center pt-2.5 border-t-2 border-dashed border-black text-[12px] font-semibold text-black">
                 {orderToPrint.statutAddition === 'payee'
                   ? 'Merci de votre visite et bon appétit !'
                   : 'Document non libératoire de dette • Merci de régler en caisse'}

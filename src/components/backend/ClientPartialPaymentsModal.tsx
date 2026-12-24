@@ -199,10 +199,13 @@ export const ClientPartialPaymentsModal: React.FC<ClientPartialPaymentsModalProp
         body {
           width: 80mm;
           margin: 0 auto;
-          padding: 5mm;
-          font-family: 'Courier New', monospace; /* Police à chasse fixe idéale pour les tickets */
-          font-size: 12px;
-          text-align: left; /* Par défaut aligné à gauche pour le texte/articles */
+          padding: 3mm 0;
+          font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1.42;
+          color: #000000;
+          text-align: center;
         }
 
         /* Classes pour centrer spécifiquement des éléments */
@@ -224,17 +227,17 @@ export const ClientPartialPaymentsModal: React.FC<ClientPartialPaymentsModalProp
         }
         #partial-payments-thermal {
           display: block !important;
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: 80mm !important;
-          max-width: 80mm !important;
-          margin: 0 !important;
-          padding: 5mm !important;
+          position: static !important;
+          width: 72mm !important;
+          max-width: 72mm !important;
+          margin: 0 auto !important;
+          padding: 2mm 0 !important;
           background: #fff !important;
           color: #000 !important;
-          font-family: 'Courier New', monospace !important;
-          font-size: 12px !important;
+          font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
+          font-variant-numeric: tabular-nums !important;
+          font-size: 14px !important;
+          font-weight: 500 !important;
           box-shadow: none !important;
           border: none !important;
         }

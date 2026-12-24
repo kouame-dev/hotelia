@@ -250,10 +250,13 @@ export const GlobalInvoiceView: React.FC = () => {
             body {
               width: 80mm;
               margin: 0 auto;
-              padding: 5mm;
-              font-family: 'Courier New', monospace;
-              font-size: 12px;
-              text-align: left;
+              padding: 3mm 0;
+              font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif;
+              font-size: 14px;
+              font-weight: 500;
+              line-height: 1.42;
+              color: #000000;
+              text-align: center;
             }
 
             .center {
@@ -275,14 +278,18 @@ export const GlobalInvoiceView: React.FC = () => {
             #printable-global-invoice {
               display: block !important;
               position: static !important;
-              width: 80mm !important;
+              width: 72mm !important;
+              max-width: 72mm !important;
               margin: 0 auto !important;
-              padding: 5mm !important;
+              padding: 2mm 0 !important;
               background: white !important;
               color: black !important;
-              font-family: 'Courier New', monospace !important;
-              font-size: 12px !important;
+              font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
+              font-variant-numeric: tabular-nums !important;
+              font-size: 14px !important;
+              font-weight: 500 !important;
               box-shadow: none !important;
+              border: none !important;
             }
           }
         `;
@@ -1310,53 +1317,59 @@ Statut : ${activeInvoice.statutPaiement === 'solde' ? 'RÉGLÉ / SOLDÉ' : 'REST
               /* THERMAL TICKET FORMAT (80mm / 58mm) */
               <div
                 id="printable-global-invoice"
-                className="thermal-ticket-container max-w-sm mx-auto bg-white text-stone-950 p-6 rounded-2xl shadow-2xl border border-stone-200 font-mono text-xs"
+                className="thermal-ticket-container mx-auto bg-white text-black p-5 rounded-2xl shadow-2xl border-2 border-stone-800 text-[14px] leading-snug"
+                style={{
+                  width: '320px',
+                  maxWidth: '100%',
+                  fontFamily: "'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif",
+                  fontVariantNumeric: 'tabular-nums'
+                }}
               >
                 {/* Header Ticket */}
-                <div className="ticket-header center pb-4 border-b border-dashed border-stone-400 space-y-1">
-                  <div className="font-serif font-bold text-lg uppercase tracking-wide">
+                <div className="ticket-header center pb-3 border-b-2 border-dashed border-black space-y-1 text-center">
+                  <div className="font-extrabold text-[16px] uppercase tracking-wide text-black leading-tight">
                     {settings.appName || settings.hotelName || 'HÔTEL REFUGE BANANERAIE'}
                   </div>
-                  <div className="text-[10px] text-stone-600">
+                  <div className="text-[12.5px] font-medium text-black">
                     {fneConfig.adresseFiscale || thermalPrinterConfig?.headerMessage || 'Boulevard Lagunaire, Abidjan'}
                   </div>
-                  <div className="text-[10px] text-stone-600">
+                  <div className="text-[12.5px] font-semibold text-black">
                     Tél : {fneConfig.telephoneOfficiel || thermalPrinterConfig?.operatorName || '+225 27 22 44 88 00'}
                   </div>
-                  <div className="text-[10px] text-stone-700 font-mono">
+                  <div className="text-[12.5px] text-black font-semibold">
                     NCC : {fneConfig.nccEntreprise}
                   </div>
 
                   {/* FNE Mention in Ticket Header */}
                   {activeInvoice.fneDetails?.isFne ? (
-                    <div className="pt-2 space-y-0.5">
-                      <div className="font-bold text-xs uppercase bg-stone-100 py-0.5 border border-stone-300">
+                    <div className="pt-2 space-y-1">
+                      <div className="font-extrabold text-[13px] uppercase py-1 border-y-2 border-black text-black">
                         *** FACTURE NORMALISÉE (FNE) ***
                       </div>
-                      <div className="font-mono font-bold text-stone-900 text-xs">
+                      <div className="font-extrabold text-black text-[13.5px]">
                         {activeInvoice.fneDetails.numeroFne}
                       </div>
-                      <div className="text-[9px] text-stone-600">
+                      <div className="text-[12px] font-semibold text-black">
                         DGI CI • NCC: {fneConfig.nccEntreprise}
                       </div>
                     </div>
                   ) : (
-                    <div className="pt-2 font-bold text-xs uppercase">
+                    <div className="pt-2 font-extrabold text-[13.5px] uppercase border-y-2 border-black py-1 mt-2 text-black">
                       *** TICKET REÇU GLOBAL ***
                     </div>
                   )}
 
-                  <div className="text-[10px] text-stone-500">
+                  <div className="text-[12.5px] font-semibold text-black pt-1">
                     {activeInvoice.fneDetails?.isFne ? `Réf: ${activeInvoice.numeroFacture}` : `N° ${activeInvoice.numeroFacture}`}
                   </div>
-                  <div className="text-[10px] text-stone-500">
+                  <div className="text-[12.5px] font-medium text-black">
                     {activeInvoice.dateEmission} - {activeInvoice.heureEmission}
                   </div>
                 </div>
 
                 {/* Guest Info */}
-                <div className="py-3 border-b border-dashed border-stone-400 text-[11px] space-y-0.5">
-                  <div><strong>Client :</strong> {activeInvoice.client.nom}</div>
+                <div className="py-3 border-b-2 border-dashed border-black text-[13px] space-y-1 text-black text-left">
+                  <div><strong>Client :</strong> <span className="font-semibold">{activeInvoice.client.nom}</span></div>
                   {activeInvoice.client.telephone && (
                     <div><strong>Tél :</strong> {activeInvoice.client.telephone}</div>
                   )}
@@ -1375,42 +1388,42 @@ Statut : ${activeInvoice.statutPaiement === 'solde' ? 'RÉGLÉ / SOLDÉ' : 'REST
                 </div>
 
                 {/* Itemized summary */}
-                <div className="py-3 border-b border-dashed border-stone-400 space-y-1 text-[11px]">
+                <div className="py-3 border-b-2 border-dashed border-black space-y-1.5 text-[13px] text-black">
                   {activeInvoice.reservation && (
-                    <div className="flex justify-between">
-                      <span>Séjour Chambre ({activeInvoice.reservation.nbNuitsOuHeures} {activeInvoice.reservation.type === 'heure' ? 'h' : 'nuit'})</span>
-                      <span>{formatPrice(activeInvoice.sousTotalHebergement)}</span>
+                    <div className="flex justify-between gap-2 font-semibold">
+                      <span className="text-left break-words">Séjour Chambre ({activeInvoice.reservation.nbNuitsOuHeures} {activeInvoice.reservation.type === 'heure' ? 'h' : 'nuit'})</span>
+                      <span className="whitespace-nowrap font-extrabold">{formatPrice(activeInvoice.sousTotalHebergement)}</span>
                     </div>
                   )}
 
                   {(activeInvoice.services || []).map((s, idx) => (
-                    <div key={idx} className="flex justify-between text-stone-700">
-                      <span className="truncate max-w-[190px]">{s.quantite}x {s.nom}</span>
-                      <span>{formatPrice(s.totalLigne)}</span>
+                    <div key={idx} className="flex justify-between gap-2 text-black">
+                      <span className="text-left break-words font-medium">{s.quantite}x {s.nom}</span>
+                      <span className="whitespace-nowrap font-bold">{formatPrice(s.totalLigne)}</span>
                     </div>
                   ))}
 
                   {(activeInvoice.produitsPos || []).map((p, idx) => (
-                    <div key={idx} className="flex justify-between text-stone-700">
-                      <span className="truncate max-w-[190px]">{p.quantite}x {p.nom}</span>
-                      <span>{formatPrice(p.totalLigne)}</span>
+                    <div key={idx} className="flex justify-between gap-2 text-black">
+                      <span className="text-left break-words font-medium">{p.quantite}x {p.nom}</span>
+                      <span className="whitespace-nowrap font-bold">{formatPrice(p.totalLigne)}</span>
                     </div>
                   ))}
                 </div>
 
                 {/* FNE Tax Breakdown in Ticket */}
                 {activeInvoice.fneDetails?.isFne && (
-                  <div className="py-2 border-b border-dashed border-stone-400 text-[10px] space-y-0.5">
-                    <div className="flex justify-between text-stone-600">
+                  <div className="py-2 border-b-2 border-dashed border-black text-[12.5px] space-y-1 text-black">
+                    <div className="flex justify-between font-medium">
                       <span>Montant HT :</span>
                       <span>{formatPrice(activeInvoice.fneDetails.montantHt ?? activeInvoice.totalBrut)}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-stone-800">
+                    <div className="flex justify-between font-extrabold text-black">
                       <span>TVA (18% CI) :</span>
                       <span>+{formatPrice(activeInvoice.fneDetails.montantTva ?? 0)}</span>
                     </div>
                     {(activeInvoice.fneDetails.montantTdt ?? 0) > 0 && (
-                      <div className="flex justify-between text-stone-600">
+                      <div className="flex justify-between font-medium">
                         <span>Taxe Tourisme (TDT) :</span>
                         <span>+{formatPrice(activeInvoice.fneDetails.montantTdt)}</span>
                       </div>
@@ -1419,26 +1432,26 @@ Statut : ${activeInvoice.statutPaiement === 'solde' ? 'RÉGLÉ / SOLDÉ' : 'REST
                 )}
 
                 {/* Totals Ticket */}
-                <div className="total-section py-3 border-b-2 border-stone-900 space-y-1 text-xs">
-                  <div className="flex justify-between">
+                <div className="total-section py-3 border-b-2 border-black space-y-1.5 text-[13.5px] text-black">
+                  <div className="flex justify-between font-semibold">
                     <span>Total Brut :</span>
                     <span>{formatPrice(activeInvoice.totalBrut)}</span>
                   </div>
                   {activeInvoice.remise > 0 && (
-                    <div className="flex justify-between text-emerald-700">
+                    <div className="flex justify-between font-bold">
                       <span>Remise :</span>
                       <span>-{formatPrice(activeInvoice.remise)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between font-bold text-sm pt-1 border-t border-stone-300">
+                  <div className="flex justify-between font-extrabold text-[16px] pt-2 border-t-2 border-black">
                     <span>NET À PAYER :</span>
                     <span>{formatPrice(activeInvoice.totalTTC)}</span>
                   </div>
-                  <div className="flex justify-between text-stone-600">
+                  <div className="flex justify-between font-semibold">
                     <span>Acomptes Reçus :</span>
                     <span>{formatPrice(activeInvoice.totalAcomptesVerses)}</span>
                   </div>
-                  <div className="flex justify-between font-bold text-sm text-rose-700 pt-1">
+                  <div className="flex justify-between font-extrabold text-[16px] pt-1">
                     <span>SOLDE DÛ :</span>
                     <span>{formatPrice(activeInvoice.resteAPayer)}</span>
                   </div>
@@ -1446,26 +1459,26 @@ Statut : ${activeInvoice.statutPaiement === 'solde' ? 'RÉGLÉ / SOLDÉ' : 'REST
 
                 {/* QR Code Ticket FNE */}
                 {activeInvoice.fneDetails?.isFne && (
-                  <div className="center py-3 border-b border-dashed border-stone-400 flex flex-col items-center justify-center text-center">
+                  <div className="center py-3 border-b-2 border-dashed border-black flex flex-col items-center justify-center text-center">
                     <DgiQrCodeRenderer
                       value={activeInvoice.fneDetails.qrCodeData || activeInvoice.fneDetails.numeroFne}
-                      size={90}
+                      size={105}
                       showStickerLabel={false}
                     />
-                    <span className="text-[9px] font-mono mt-1 font-bold">
+                    <span className="text-[12px] mt-1 font-extrabold text-black">
                       SÉCURITÉ DGI : {activeInvoice.fneDetails.codeSecuriteDgi}
                     </span>
-                    <span className="text-[8px] text-stone-500 font-mono">
+                    <span className="text-[11.5px] text-black font-semibold">
                       CONTRÔLE FISCAL DGI CÔTE D'IVOIRE
                     </span>
                   </div>
                 )}
 
                 {/* Footer Ticket */}
-                <div className="ticket-footer center pt-4 text-[10px] text-stone-600 space-y-1">
-                  <p>{thermalPrinterConfig.footerMessage || 'Merci de votre séjour à l’Hôtel Refuge de bongouanou !'}</p>
+                <div className="ticket-footer center pt-3 text-[12.5px] text-black space-y-1 text-center font-medium">
+                  <p className="font-bold">{thermalPrinterConfig.footerMessage || 'Merci de votre séjour à l’Hôtel Refuge de bongouanou !'}</p>
                   <p>Mobile Money : MTN / Moov / Orange</p>
-                  <p className="text-[9px] text-stone-400">Réf : {activeInvoice.numeroFacture}</p>
+                  <p className="text-[12px] font-semibold">Réf : {activeInvoice.numeroFacture}</p>
                 </div>
               </div>
             )

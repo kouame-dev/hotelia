@@ -636,95 +636,91 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
                 </span>
               </div>
 
-              {/* TICKET THERMIQUE REEL */}
+              {/* TICKET THERMIQUE REEL (80mm / 58mm centré, police nette et agrandie) */}
               <div
                 id="thermal-ticket-content"
                 style={{
-                  width: printerSettings.width === '58mm' ? '280px' : '360px',
+                  width: printerSettings.width === '58mm' ? '260px' : '320px',
                   fontSize:
                     printerSettings.fontSize === 'compact'
-                      ? '11px'
+                      ? '13px'
                       : printerSettings.fontSize === 'large'
-                      ? '14px'
-                      : '12px'
+                      ? '16px'
+                      : '14px'
                 }}
-                className="bg-white p-5 sm:p-6 shadow-2xl border border-stone-300 font-mono text-stone-900 leading-tight select-all transition-all"
+                className="thermal-ticket-container mx-auto bg-white p-5 shadow-2xl border-2 border-stone-800 text-black leading-snug select-all transition-all"
               >
                 {/* Logo thermique monochrome */}
                 {printerSettings.showLogo && (
-                  <div className="text-center pb-2">
+                  <div className="text-center pb-2 center">
                     {settings.logoUrl && settings.logoType === 'image' ? (
                       <img
                         src={settings.logoUrl}
                         alt="Logo"
                         crossOrigin="anonymous"
                         referrerPolicy="no-referrer"
-                        className="h-10 max-w-[140px] mx-auto object-contain filter grayscale contrast-200 mb-1"
+                        className="h-12 max-w-[160px] mx-auto object-contain filter grayscale contrast-200 mb-1"
                       />
                     ) : (
-                      <div className="text-center font-bold text-sm tracking-widest uppercase pb-1">
-                        ★ ★ ★ HÔTEL REFUGE BANANERAIE ★ ★ ★
+                      <div className="text-center font-bold text-base tracking-wide uppercase pb-1 text-black">
+                        ★ HÔTEL REFUGE BANANERAIE ★
                       </div>
                     )}
                   </div>
                 )}
 
                 {/* En-tête personnalisé */}
-                <div className="ticket-header center space-y-0.5 pb-2">
-                  <div className="font-bold text-sm uppercase">
+                <div className="ticket-header center space-y-1 pb-2 text-black">
+                  <div className="font-bold text-base uppercase leading-tight text-black">
                     {settings.appName || 'HÔTEL REFUGE BANANERAIE DE BONGOUANOU'}
                   </div>
-                  <div className="text-[11px] text-stone-600 uppercase">
+                  <div className="text-xs font-semibold text-black uppercase">
                     BONGOUANOU, CÔTE D'IVOIRE
                   </div>
-                  <div className="text-[10px] text-stone-500 whitespace-pre-line">
+                  <div className="text-xs font-medium text-black whitespace-pre-line">
                     {printerSettings.headerMessage}
                   </div>
-                  <div className="text-[10px] text-stone-600 pt-1">
+                  <div className="text-xs font-semibold text-black pt-0.5">
                     Tél: +225 07 00 00 00 00
                   </div>
                 </div>
 
-                {/* Séparateur pointillé */}
-                <div className="text-center text-stone-400 select-none my-1">
-                  ================================
-                </div>
+                {/* Séparateur franc */}
+                <div className="border-t-2 border-black my-2" />
 
                 {/* Données de transaction */}
-                <div className="space-y-1 text-xs">
+                <div className="space-y-1.5 text-xs text-black">
                   <div className="flex justify-between">
-                    <span>TICKET N°:</span>
+                    <span className="font-semibold">TICKET N° :</span>
                     <span className="font-bold">{invoiceNumber}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>DATE &amp; HEURE:</span>
-                    <span>{currentDateFormatted} {currentTimeFormatted}</span>
+                    <span className="font-semibold">DATE :</span>
+                    <span className="font-bold">{currentDateFormatted} {currentTimeFormatted}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>CAISSE / OP:</span>
-                    <span>{printerSettings.operatorName || currentUserProfile.nom}</span>
+                    <span className="font-semibold">CAISSE :</span>
+                    <span className="font-bold">{printerSettings.operatorName || currentUserProfile.nom}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>CLIENT:</span>
-                    <span className="font-bold truncate max-w-[180px]">{reservation.clientNom}</span>
+                    <span className="font-semibold">CLIENT :</span>
+                    <span className="font-bold text-right">{reservation.clientNom}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>TÉLÉPHONE:</span>
-                    <span>{reservation.clientTelephone}</span>
+                    <span className="font-semibold">TÉL :</span>
+                    <span className="font-bold">{reservation.clientTelephone}</span>
                   </div>
                 </div>
 
                 {/* Séparateur pointillé */}
-                <div className="text-center text-stone-400 select-none my-1">
-                  --------------------------------
-                </div>
+                <div className="border-t border-dashed border-black my-2" />
 
                 {/* Détail Prestation */}
-                <div className="space-y-1.5 text-xs">
-                  <div className="font-bold">
+                <div className="space-y-1.5 text-xs text-black text-center">
+                  <div className="font-bold text-sm uppercase">
                     CHAMBRE {reservation.chambreNumero} - {reservation.chambreType.toUpperCase()}
                   </div>
-                  <div className="flex justify-between text-[11px] text-stone-600">
+                  <div className="flex justify-between font-semibold text-xs text-black">
                     <span>
                       {reservation.typeReservation === 'nuit'
                         ? `NUITÉE (${reservation.nbNuits || 1} nuit)`
@@ -732,44 +728,42 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
                     </span>
                     <span>
                       {reservation.typeReservation === 'nuit'
-                        ? `${reservation.dateDebut} -> ${reservation.dateFin}`
+                        ? `${reservation.dateDebut} → ${reservation.dateFin}`
                         : `${reservation.heureDebut || '14:00'}-${reservation.heureFin || '17:00'}`}
                     </span>
                   </div>
                 </div>
 
                 {/* Séparateur double */}
-                <div className="text-center text-stone-400 select-none my-1">
-                  ================================
-                </div>
+                <div className="border-t-2 border-black my-2" />
 
                 {/* Totaux financiers */}
-                <div className="total-section space-y-1 text-xs">
+                <div className="total-section space-y-1.5 text-xs text-black">
                   {printerSettings.showTaxDetails && (
                     <>
-                      <div className="flex justify-between text-stone-600">
-                        <span>SOUS-TOTAL HT:</span>
+                      <div className="flex justify-between font-semibold">
+                        <span>SOUS-TOTAL HT :</span>
                         <span>{formatPrice(reservation.montantTotal)}</span>
                       </div>
-                      <div className="flex justify-between text-stone-600">
-                        <span>TAXE SEJOUR (0%):</span>
+                      <div className="flex justify-between font-semibold">
+                        <span>TAXE SÉJOUR (0%) :</span>
                         <span>0 FCFA</span>
                       </div>
                     </>
                   )}
 
-                  <div className="flex justify-between text-sm font-bold pt-1 border-t border-dashed border-stone-400">
-                    <span>TOTAL TTC:</span>
-                    <span className="text-base">{formatPrice(reservation.montantTotal)}</span>
+                  <div className="flex justify-between text-base font-bold pt-2 border-t-2 border-dashed border-black">
+                    <span>TOTAL TTC :</span>
+                    <span className="text-lg font-bold">{formatPrice(reservation.montantTotal)}</span>
                   </div>
 
-                  <div className="flex justify-between text-xs pt-0.5">
-                    <span>MODE PAIEMENT:</span>
+                  <div className="flex justify-between text-xs pt-1 font-semibold">
+                    <span>PAIEMENT :</span>
                     <span className="font-bold uppercase">{reservation.modePaiement}</span>
                   </div>
 
-                  <div className="flex justify-between text-xs text-emerald-700 font-bold">
-                    <span>ENCAISSÉ:</span>
+                  <div className="flex justify-between text-sm font-bold text-black">
+                    <span>ENCAISSÉ :</span>
                     <span>
                       {formatPrice(
                         reservation.resteAPayer && reservation.resteAPayer > 0
@@ -780,13 +774,13 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
                   </div>
 
                   {reservation.resteAPayer && reservation.resteAPayer > 0 && (
-                    <div className="flex justify-between text-xs text-rose-700 font-bold">
-                      <span>RESTE DÛ:</span>
+                    <div className="flex justify-between text-sm font-bold text-black">
+                      <span>RESTE DÛ :</span>
                       <span>{formatPrice(reservation.resteAPayer)}</span>
                     </div>
                   )}
 
-                  <div className="text-center font-bold text-xs pt-1.5 pb-0.5 text-emerald-800 center">
+                  <div className="text-center font-bold text-sm pt-2 pb-1 text-black center border-y border-dashed border-black my-2">
                     *** PAYÉ / ACQUITTÉ ***
                   </div>
                 </div>
@@ -794,23 +788,23 @@ export const InvoicePrintModal: React.FC<InvoicePrintModalProps> = ({
                 {/* Code-barres ou QR de contrôle */}
                 {printerSettings.showBarcode && (
                   <div className="text-center pt-2 pb-1 center">
-                    <div className="inline-block p-1 border border-stone-800 bg-white">
-                      <QrCode className="w-16 h-16 mx-auto text-stone-900" />
+                    <div className="inline-block p-1.5 border-2 border-black bg-white">
+                      <QrCode className="w-18 h-18 mx-auto text-black" />
                     </div>
-                    <div className="text-[9px] text-stone-500 font-mono mt-0.5">
+                    <div className="text-xs font-bold text-black mt-1">
                       REF: {reservation.id}
                     </div>
                   </div>
                 )}
 
                 {/* Pied de ticket personnalisé */}
-                <div className="ticket-footer center space-y-1 pt-2 border-t border-stone-300 text-[10px] text-stone-600 whitespace-pre-line leading-normal">
+                <div className="ticket-footer center space-y-1 pt-2 mt-2 border-t-2 border-black text-xs font-semibold text-black whitespace-pre-line leading-snug">
                   {printerSettings.footerMessage}
                 </div>
 
                 {/* Lignes de saut pour coupe papier */}
-                <div className="text-center text-[9px] text-stone-300 pt-3 select-none">
-                  - - - - - - - COUPER ICI - - - - - - -
+                <div className="text-center text-xs font-semibold text-black pt-3 select-none">
+                  - - - - COUPER ICI - - - -
                 </div>
               </div>
             </div>

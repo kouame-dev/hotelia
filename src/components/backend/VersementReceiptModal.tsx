@@ -448,109 +448,117 @@ export const VersementReceiptModal: React.FC<VersementReceiptModalProps> = ({
             /* ========================================================================= */
             /* 1. APERÇU DU REÇU THERMIQUE (80MM)                                       */
             /* ========================================================================= */
-            <div className="max-w-[340px] mx-auto bg-white text-black p-5 rounded-xl shadow-2xl border-2 border-stone-300 font-mono text-xs">
+            <div
+              className="thermal-ticket-container mx-auto bg-white text-black p-5 rounded-xl shadow-2xl border-2 border-stone-800 text-[14px] leading-snug"
+              style={{
+                width: '320px',
+                maxWidth: '100%',
+                fontFamily: "'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif",
+                fontVariantNumeric: 'tabular-nums'
+              }}
+            >
               <div ref={thermalContainerRef} className="ticket-container space-y-3">
                 {/* En-tête thermique */}
-                <div className="ticket-header text-center pb-2 border-b-2 border-dashed border-black">
-                  <div className="font-extrabold text-sm uppercase tracking-wider">
+                <div className="ticket-header center text-center pb-3 border-b-2 border-dashed border-black space-y-1">
+                  <div className="font-extrabold text-[15px] uppercase tracking-wide text-black leading-tight">
                     {settings.appName || 'HÔTEL REFUGE BANANERAIE'}
                   </div>
-                  <div className="text-[10px] text-stone-700">
+                  <div className="text-[12px] font-semibold text-black">
                     DEKOUASSI HOLDING CI • HÔTEL REFUGE DE BONGOUANOU
                   </div>
-                  <div className="text-[10px] text-stone-600">
+                  <div className="text-[12.5px] font-medium text-black">
                     {settings.address || 'Bongouanou, Côte d\'Ivoire'}
                   </div>
-                  <div className="text-[10px] text-stone-600">
+                  <div className="text-[12.5px] font-semibold text-black">
                     Tél : {settings.phone || '+225 07 00 00 00'}
                   </div>
-                  <div className="mt-2 font-bold text-xs uppercase border-t border-b border-black py-1">
+                  <div className="mt-2 font-extrabold text-[13.5px] uppercase border-y-2 border-black py-1 text-black">
                     REÇU DE VERSEMENT DE CAISSE
                   </div>
                 </div>
 
                 {/* Métadonnées Shift & Caissier */}
-                <div className="text-[11px] space-y-1 pb-2 border-b border-dashed border-black">
-                  <div className="flex justify-between">
-                    <span>N° REÇU :</span>
-                    <span className="font-bold">{versement.numeroRecu}</span>
+                <div className="text-[13px] space-y-1 pb-2.5 border-b-2 border-dashed border-black text-black">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium">N° REÇU :</span>
+                    <span className="font-extrabold">{versement.numeroRecu}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>DATE :</span>
-                    <span>{versement.dateVersement} {versement.heureEnregistrement}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium">DATE :</span>
+                    <span className="font-semibold">{versement.dateVersement} {versement.heureEnregistrement}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>SHIFT :</span>
-                    <span className="font-bold uppercase">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium">SHIFT :</span>
+                    <span className="font-extrabold uppercase">
                       {isMatin ? 'MATIN (07h-17h)' : 'SOIR (17h-06h)'}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>CAISSIER :</span>
-                    <span className="font-bold">{versement.caissierNom}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium">CAISSIER :</span>
+                    <span className="font-extrabold">{versement.caissierNom}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>POSTE :</span>
-                    <span>{versement.caissierRole}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium">POSTE :</span>
+                    <span className="font-semibold">{versement.caissierRole}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span>RÉCEPTIONNÉ :</span>
-                    <span>{versement.enregistreParNom}</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium">RÉCEPTIONNÉ :</span>
+                    <span className="font-semibold">{versement.enregistreParNom}</span>
                   </div>
                 </div>
 
                 {/* Détail de la billetterie et mobile money */}
-                <div className="space-y-1.5 text-[11px] pb-2 border-b-2 border-black">
-                  <div className="font-bold uppercase text-[10px] tracking-wider mb-1">
+                <div className="space-y-1.5 text-[13px] pb-2.5 border-b-2 border-black text-black">
+                  <div className="font-extrabold uppercase text-[12.5px] tracking-wide mb-1">
                     DÉTAIL DES ENCAISSEMENTS :
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span>1. ESPÈCES CAISSE</span>
-                    <span className="font-bold font-mono">
+                    <span className="font-medium">1. ESPÈCES CAISSE</span>
+                    <span className="font-extrabold">
                       {Number(versement.montantEspeces || 0).toLocaleString('fr-FR')} F
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span>2. ORANGE MONEY</span>
-                    <span className="font-mono">
+                    <span className="font-medium">2. ORANGE MONEY</span>
+                    <span className="font-bold">
                       {Number(versement.montantOrangeMoney || 0).toLocaleString('fr-FR')} F
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span>3. MOOV MONEY</span>
-                    <span className="font-mono">
+                    <span className="font-medium">3. MOOV MONEY</span>
+                    <span className="font-bold">
                       {Number(versement.montantMoovMoney || 0).toLocaleString('fr-FR')} F
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span>4. MTN MONEY</span>
-                    <span className="font-mono">
+                    <span className="font-medium">4. MTN MONEY</span>
+                    <span className="font-bold">
                       {Number(versement.montantMtnMoney || 0).toLocaleString('fr-FR')} F
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span>5. WAVE</span>
-                    <span className="font-mono">
+                    <span className="font-medium">5. WAVE</span>
+                    <span className="font-bold">
                       {Number(versement.montantWave || 0).toLocaleString('fr-FR')} F
                     </span>
                   </div>
                 </div>
 
                 {/* Total Net */}
-                <div className="py-2 border-b-2 border-dashed border-black">
-                  <div className="flex justify-between items-center text-sm font-extrabold">
+                <div className="total-section py-2 border-b-2 border-dashed border-black text-black">
+                  <div className="flex justify-between items-center text-[15px] font-extrabold">
                     <span>TOTAL VERSÉ :</span>
-                    <span className="text-base font-mono">
+                    <span className="text-[17px]">
                       {Number(versement.montantTotal || 0).toLocaleString('fr-FR')} FCFA
                     </span>
                   </div>
                   {versement.ecartConstate !== undefined && versement.ecartConstate !== 0 && (
-                    <div className="flex justify-between text-[10px] mt-1 text-red-600 font-bold">
+                    <div className="flex justify-between text-[13px] mt-1 text-black font-extrabold">
                       <span>ÉCART CONSTATÉ :</span>
                       <span>
                         {versement.ecartConstate > 0 ? '+' : ''}
@@ -562,28 +570,28 @@ export const VersementReceiptModal: React.FC<VersementReceiptModalProps> = ({
 
                 {/* Observations */}
                 {versement.observations && (
-                  <div className="text-[10px] italic border-b border-dashed border-black pb-2 text-stone-700">
+                  <div className="text-[12.5px] font-medium border-b-2 border-dashed border-black pb-2 text-black">
                     Obs: {versement.observations}
                   </div>
                 )}
 
                 {/* Signatures Thermique */}
-                <div className="pt-2 text-[10px] grid grid-cols-2 gap-2 text-center">
-                  <div className="border border-stone-400 p-1.5 rounded">
-                    <div className="font-bold underline mb-4">LE CAISSIER</div>
-                    <div className="text-[9px] text-stone-500 italic">Lu et approuvé</div>
+                <div className="pt-2 text-[12px] grid grid-cols-2 gap-2 text-center text-black">
+                  <div className="border-2 border-black p-1.5 rounded">
+                    <div className="font-extrabold underline mb-5">LE CAISSIER</div>
+                    <div className="text-[11px] font-semibold">Lu et approuvé</div>
                   </div>
-                  <div className="border border-stone-400 p-1.5 rounded">
-                    <div className="font-bold underline mb-4">CHEF RÉCEPTION</div>
-                    <div className="text-[9px] text-stone-500 italic">Fonds visés</div>
+                  <div className="border-2 border-black p-1.5 rounded">
+                    <div className="font-extrabold underline mb-5">CHEF RÉCEPTION</div>
+                    <div className="text-[11px] font-semibold">Fonds visés</div>
                   </div>
                 </div>
 
                 {/* Pied de ticket */}
-                <div className="ticket-footer text-center pt-2 text-[9px] text-stone-600">
-                  <div>Hotelia ERP • Module Gestion Caisses</div>
-                  <div>Ticket officiel à conserver pour la comptabilité</div>
-                  <div className="mt-1 font-bold">*** MERCI POUR VOTRE SERVICE ***</div>
+                <div className="ticket-footer center text-center pt-2 text-[12px] text-black space-y-0.5">
+                  <div className="font-semibold">Hotelia ERP • Module Gestion Caisses</div>
+                  <div className="font-medium">Ticket officiel à conserver pour la comptabilité</div>
+                  <div className="mt-1 font-extrabold">*** MERCI POUR VOTRE SERVICE ***</div>
                 </div>
               </div>
             </div>

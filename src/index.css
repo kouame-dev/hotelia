@@ -88,27 +88,54 @@ textarea:focus {
   text-align: center !important;
 }
 
-/* Conteneurs thermiques et tickets de caisse unifiés */
+/* Conteneurs thermiques et tickets de caisse unifiés (police nette, grande et centrée sur 80mm) */
 .thermal-ticket-container,
 #thermal-ticket-content,
 #pos-thermal-ticket-screen,
 #restaurant-ticket-preview-box,
 #partial-payments-thermal {
   width: 80mm;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 5mm;
-  font-family: 'Courier New', monospace; /* Police à chasse fixe idéale pour les tickets */
-  font-size: 12px;
-  text-align: left; /* Par défaut aligné à gauche pour le texte/articles */
+  padding: 4mm;
+  font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #000000;
+  background-color: #ffffff;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.thermal-ticket-container .font-mono,
+.thermal-ticket-container .font-serif,
+#thermal-ticket-content .font-mono,
+#thermal-ticket-content .font-serif,
+#pos-thermal-ticket-screen .font-mono,
+#pos-thermal-ticket-screen .font-serif,
+#restaurant-ticket-preview-box .font-mono,
+#restaurant-ticket-preview-box .font-serif,
+#partial-payments-thermal .font-mono,
+#partial-payments-thermal .font-serif {
+  font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
+  font-variant-numeric: tabular-nums;
 }
 
 @media print {
   body.printing-thermal {
     width: 80mm !important;
     margin: 0 auto !important;
-    padding: 5mm !important;
-    font-family: 'Courier New', monospace !important;
-    font-size: 12px !important;
+    padding: 3mm 4mm !important;
+    font-family: 'Segoe UI', 'Roboto', 'Arial', 'Helvetica Neue', 'Liberation Sans', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1.42 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: #000000 !important;
+    background: #ffffff !important;
     text-align: left !important;
   }
 }
