@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import restaurantRefugeHero from '../assets/images/restaurant_refuge_hero_1798119983514.jpg';
 
 export type CurrencyCode = 'XOF' | 'EUR' | 'USD';
 
@@ -104,9 +105,9 @@ export const DEFAULT_HERO_SLIDES: SlideData[] = [
     id: 5,
     badge: 'Gastronomie & Art Culinaire',
     title: 'Restaurant Le Refuge & Bar Lounge',
-    subtitle: 'Haute gastronomie ivoirienne & accueil souriant d’excellence',
-    description: 'Dégustez nos kédjénous en canari de terre cuite, poissons braisés nobles et créations gourmandes du Chef. Service exécutif lumineux en salle climatisée, sur la terrasse fleurie ou livré en chambre.',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=85',
+    subtitle: 'Haute gastronomie ivoirienne & cadre lumineux d’exception',
+    description: 'Dégustez nos kédjénous en canari de terre cuite, poissons braisés nobles et créations gourmandes du Chef. Service raffiné en salle climatisée baignée de lumière, sur la terrasse fleurie ou livré en chambre.',
+    image: restaurantRefugeHero,
     startingPriceNight: 10000,
     startingPriceHour: 2500,
     isActive: true,
@@ -584,14 +585,20 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             Array.isArray(parsed.heroSlides) &&
             parsed.heroSlides.length >= 1 &&
             !parsed.heroSlides.some((s: any) => s.image && s.image.includes('photo-1566073771259'))
-              ? parsed.heroSlides.filter(
-                  (s: any) =>
-                    !(
-                      s.id === 2 &&
-                      (s.image?.includes('photo-1573496359142') ||
-                        s.title === 'Accueil Exécutif & Conciergerie VIP')
-                    )
-                )
+              ? parsed.heroSlides
+                  .filter(
+                    (s: any) =>
+                      !(
+                        s.id === 2 &&
+                        (s.image?.includes('photo-1573496359142') ||
+                          s.title === 'Accueil Exécutif & Conciergerie VIP')
+                      )
+                  )
+                  .map((s: any) =>
+                    s.image && s.image.includes('photo-1573496359142')
+                      ? { ...s, image: restaurantRefugeHero }
+                      : s
+                  )
               : DEFAULT_HERO_SLIDES,
           footerConfig: {
             ...DEFAULT_FOOTER_CONFIG,

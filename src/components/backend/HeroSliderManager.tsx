@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useHotelSettings, SlideData, DEFAULT_HERO_SLIDES } from '../../context/SettingsContext.tsx';
+import restaurantRefugeHero from '../../assets/images/restaurant_refuge_hero_1798119983514.jpg';
 import {
   Image,
   Plus,
@@ -61,8 +62,8 @@ export const PRESET_HERO_IMAGES = [
     category: 'Loisirs & Piscine'
   },
   {
-    label: 'Restaurant Le Refuge & Accueil Exécutif Souriant (85mm f/4)',
-    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=85',
+    label: 'Restaurant Le Refuge & Bar Lounge • Salle Lumineuse',
+    url: restaurantRefugeHero,
     category: 'Restauration'
   },
   {

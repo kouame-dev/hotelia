@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ReservationMode } from '../ReservationForm.tsx';
 import { useHotelSettings, SlideData } from '../../context/SettingsContext.tsx';
+import restaurantRefugeHero from '../../assets/images/restaurant_refuge_hero_1798119983514.jpg';
 
 export const HOTELIA_SLIDES: SlideData[] = [
   {
@@ -55,9 +56,9 @@ export const HOTELIA_SLIDES: SlideData[] = [
     id: 5,
     badge: 'Gastronomie & Art Culinaire',
     title: 'Restaurant Le Refuge & Bar Lounge',
-    subtitle: 'Haute gastronomie ivoirienne & accueil souriant d’excellence',
-    description: 'Dégustez nos kédjénous en canari de terre cuite, poissons braisés nobles et créations gourmandes du Chef. Service exécutif lumineux en salle climatisée, en terrasse ou livré en chambre.',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=85',
+    subtitle: 'Haute gastronomie ivoirienne & cadre lumineux d’exception',
+    description: 'Dégustez nos kédjénous en canari de terre cuite, poissons braisés nobles et créations gourmandes du Chef. Service raffiné en salle climatisée baignée de lumière, en terrasse ou livré en chambre.',
+    image: restaurantRefugeHero,
     startingPriceNight: 10000,
     startingPriceHour: 2500,
     ctaNightText: 'Découvrir le Menu',
